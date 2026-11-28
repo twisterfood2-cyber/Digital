@@ -255,13 +255,28 @@
     y += boxH;
     // شبكة الدفع: margin 10px 20px 0، عمودان gap 8، كل صندوق padding 10px 12px، radius 8
     y += 10; const boxes = [];
+    // (2026-11-28) القسط: صندوق واحد بعرض الصف تحت المقدم والدفعات (بدل «القسط الشهري» و«القسط الربع سنوي» منفصلين) —
+    // القسط الدوري هو المبلغ الأساسي، والمكافئ الشهري سطر توضيحي. نفس installmentDisplay_ في index.html (مصدر واحد للنص).
     boxes.push(u['Down Payment'] ? ['المقدم', u['Down Payment'] + '% = ' + fmt(u['Down Payment Value']) + ' جنيه'] : null);
-    boxes.push(u['Monthly Installment'] ? ['القسط الشهري', fmt(u['Monthly Installment']) + ' جنيه'] : null);
     boxes.push(u['Payment Count'] ? ['الدفعات', u['Payment Count'] + ' × ' + fmt(u['Payment Amount Value']) + ' جنيه'] : null);
-    boxes.push(u['Monthly Installment'] ? ['القسط الربع سنوي', fmt(Number(u['Monthly Installment']) * 3) + ' جنيه'] : null);
     const bw = (TEMPLATE_W - 40 - 8) / 2, bh = 10 + 15 + 21 + 10;   // 56px مقيس من baseline
     boxes.forEach((b, i) => { if (!b) return; const col = i % 2, row = Math.floor(i / 2); const bx = TEMPLATE_W - 20 - bw - col * (bw + 8), by = y + row * (bh + 8); drawRoundedBox(bx, by, bw, bh, 8, HEX.soft); drawLabel(b[0], bx + bw - 12, baseline(by + 10, 15), T.payLabel); drawValue(b[1], bx + bw - 12, baseline(by + 25, 21), T.payValue, true); });
-    const rows = Math.ceil(boxes.filter(Boolean).length ? boxes.length / 2 : 0); if (rows) y += rows * bh + (rows - 1) * 8;
+    if (boxes.some(Boolean)) y += bh;
+    const inst = typeof window.installmentDisplay_ === 'function' ? window.installmentDisplay_(u) : null;
+    if (inst) {
+      // ارتفاع الصندوق = نفس صف الصناديق (56px) عشان صفحة الغلاف (700px) ما تطولش عن التخطيط القديم (صفين × 56).
+      // سطر 1: «القسط الدوري» + المبلغ (الأكبر والأتقل) + «— يُدفع كل 3 شهور». سطر 2: المكافئ الشهري · ملاحظة «للتوضيح فقط».
+      if (boxes.some(Boolean)) y += 8;
+      const iw = TEMPLATE_W - 40, ih = bh;
+      drawRoundedBox(20, y, iw, ih, 8, HEX.soft);
+      let ix = TEMPLATE_W - 20 - 12;
+      ix -= drawLabel(inst.label, ix, baseline(y + 10 + 4, 15), T.payLabel) / K + 8;
+      ix -= drawValue(inst.amountText, ix, baseline(y + 10, 21), T.payValue + 2, true) / K + 6;
+      drawLabel('— ' + inst.freqText, ix, baseline(y + 10 + 4, 15), T.payLabel);
+      const line2 = inst.equivText ? inst.equivText + ' · ' + inst.note : '';
+      if (line2) drawLabel(line2, TEMPLATE_W - 20 - 12, baseline(y + 10 + 21, 15), T.payLabel);
+      y += ih;
+    }
     y += 20; // padding-bottom
     return y;
   }

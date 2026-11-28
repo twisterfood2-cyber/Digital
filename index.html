@@ -3013,6 +3013,11 @@
     .ud-tile-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.3; }
     .ud-tile-label { font-size: var(--aq-fs-micro); color: var(--aq-prop-text-muted); font-weight: 600; }
     .ud-tile-value { font-size: var(--aq-fs-caption); color: var(--aq-prop-text); font-weight: 800; overflow-wrap: anywhere; }
+    /* (2026-11-28) القسط: بلاطة واحدة بعرض الصف — القسط الدوري هو المبلغ الأساسي، والمكافئ الشهري سطر توضيحي أصغر */
+    .ud-tile-installment { grid-column: 1 / -1; align-items: flex-start; }
+    .ud-tile-installment .ud-tile-value { font-size: var(--aq-fs-card-title); }
+    .ud-tile-sub { font-size: var(--aq-fs-caption-sm); color: var(--aq-color-text-muted); font-weight: 600; }
+    .ud-tile-note { font-size: var(--aq-fs-micro); color: var(--aq-color-text-muted); font-weight: 500; }
     .ud-link { color: var(--aq-prop-green-deep); text-decoration: none; }
     .ud-link:hover { text-decoration: underline; }
     /* ---- شبكة الأقسام السفلية ---- */
@@ -8920,6 +8925,7 @@
     }
 
     // القسط الربع سنوي: عرض فقط، بلا أي تغيير في مصدر الحساب - نفس Monthly Installment × 3
+    // (2026-11-28) في الكارت بقى بلاطة واحدة (installmentTile تحت) بدل بلاطتين منفصلتين — المتغيّر ده بيفضل للتوافق بس.
     // المستخدَم بالفعل في أماكن أخرى (نموذج الإدخال/واتساب/المقارنة). لا يظهر إن كان القسط
     // الشهري نفسه غير متوفر (نفس شرط has() المستخدَم في بقية البلاطات).
     const quarterlyInstallment = u['Monthly Installment'] ? Number(u['Monthly Installment']) * 3 : '';
@@ -8940,10 +8946,21 @@
     const maintenanceDepositTile = Object.prototype.hasOwnProperty.call(u, 'Maintenance Deposit Type')
       ? tile(ICON.building, 'وديعة الصيانة', maintenanceDepositTileText_(u)) : '';
 
+    // (2026-11-28) القسط: بلاطة واحدة — القسط الدوري (الدفعة الفعلية كل 3 شهور) هو المبلغ الأساسي، والمكافئ الشهري توضيحي بس.
+    const installmentTile = (function () {
+      const d = installmentDisplay_(u);
+      if (!d) return '';
+      return '<div class="ud-tile ud-tile-installment">' + ICON.calendar + '<div class="ud-tile-txt">'
+        + '<span class="ud-tile-label">' + esc(d.label) + '</span>'
+        + '<span class="ud-tile-value">' + esc(d.amountText) + '</span>'
+        + '<span class="ud-tile-sub">' + esc(d.freqText) + '</span>'
+        + (d.equivText ? '<span class="ud-tile-sub">' + esc(d.equivText) + '</span>' : '')
+        + (d.note ? '<span class="ud-tile-note">' + esc(d.note) + '</span>' : '')
+        + '</div></div>';
+    })();
     const finTiles = [
       tile(ICON.wallet, 'المقدم', u['Down Payment'] ? esc(u['Down Payment']) + '% = ' + fmtNum(u['Down Payment Value']) + ' جنيه' : ''),
-      tile(ICON.calendar, 'القسط الشهري', u['Monthly Installment'] ? fmtNum(u['Monthly Installment']) + ' جنيه' : ''),
-      tile(ICON.calendar, 'القسط الربع سنوي', quarterlyInstallment ? fmtNum(quarterlyInstallment) + ' جنيه' : ''),
+      installmentTile,
       tile(ICON.calc, 'الدفعات', u['Payment Count'] ? esc(u['Payment Count']) + ' × ' + fmtNum(u['Payment Amount Value']) + ' جنيه' : ''),
       tile(ICON.calendar, 'موعد الدفعات', u['Payment Schedule']),
       tile(ICON.clock, 'سنوات التقسيط', u['Installment Years'] ? esc(u['Installment Years']) + ' سنة' : ''),
@@ -9384,6 +9401,29 @@
   }
 
   /* ---------- مشاركة بيانات الوحدة عبر واتساب (مع الصور لو الجهاز بيدعم) ---------- */
+  /* ---------- عرض القسط للعميل (قرار المالك 2026-11-28) — الكارت / الواتساب / الـ PDF (المحرّكين).
+   * القسط الربع سنوي هو الدفعة الفعلية كل 3 شهور، والقيمة الشهرية مكافئ للتوضيح بس — مش قسط إضافي.
+   * المصدر الوحيد: 'Monthly Installment' المخزّن (المكافئ الشهري — calc.js ما اتغيّرش). القسط الدوري = الشهري × مدة الدورية
+   * (نفس المعادلة المعروضة قبل كده بالظبط: شهري × 3). مفيش أي حساب أو بيانات جديدة.
+   * الدورية: مفيش حقل للدورية في البيانات دلوقتي، فكل الوحدات ربع سنوي (3 شهور) بقرار المالك؛ لو اتضاف حقل بعدين
+   * (مثلًا 1 = شهري) الفرع الشهري جاهز: القسط الشهري لوحده من غير أي مبلغ ربع سنوي. */
+  function installmentFrequencyMonths_(u) { return 3; } // eslint-disable-line no-unused-vars
+  function installmentDisplay_(u) {
+    const monthly = Number(u && u['Monthly Installment']);
+    if (!u || !u['Monthly Installment'] || !isFinite(monthly) || monthly <= 0) return null;
+    const months = installmentFrequencyMonths_(u);
+    if (months === 1) {
+      return { months: 1, label: 'القسط الشهري', amount: monthly, amountText: fmtNum(monthly) + ' جنيه', freqText: 'يُدفع كل شهر', equivText: '', note: '' };
+    }
+    const periodic = monthly * months;
+    return {
+      months: months, label: 'القسط الدوري', amount: periodic, amountText: fmtNum(periodic) + ' جنيه',
+      freqText: 'يُدفع كل ' + months + ' شهور',
+      equivText: 'يعادل ' + fmtNum(monthly) + ' جنيه شهريًا',
+      note: 'القيمة الشهرية للتوضيح فقط وليست قسطًا إضافيًا'
+    };
+  }
+
   /* ---------- وديعة الصيانة — نصوص العرض (الكارت / الواتساب / الـ PDF). معلومة عرض بس ومش بتدخل في أي إجمالي.
    * المبلغ: قبل الخصم = Price، بعد الخصم = Price After Discount (المخزّن)، ومفيش مبلغ لـ percent_unconfirmed_base (A5)
    * — نفس maintenanceDepositAmount على السيرفر. سعر الكاش عمره ما بيبقى أساس (A4). */
@@ -9436,6 +9476,7 @@
 
   function buildUnitShareText(u) {
     const _mdShare = maintenanceDepositShareText_(u);
+    const _inst = installmentDisplay_(u); // (2026-11-28) قسط واحد دوري + المكافئ الشهري للتوضيح بس
     const hasDiscount = Number(u['Discount Percentage']) > 0;
     // الدفعات الإضافية (حتى 5) - سطر مستقل لكل دفعة موجودة فعليًا؛ لا شيء يُضاف للوحدات القديمة
     const additionalPaymentLines = [];
@@ -9463,8 +9504,8 @@
       u['Down Payment'] ? `💵 المقدم: (${u['Down Payment']}%) = ${fmtNum(u['Down Payment Value'])} جنيه` : '',
       u['Payment Count'] ? `📋 الدفعات: ${u['Payment Count']} دفعة × ${fmtNum(u['Payment Amount Value'])} جنيه${u['Payment Schedule'] ? ' - ' + u['Payment Schedule'] : ''}` : '',
       ...additionalPaymentLines,
-      u['Monthly Installment'] ? `📆 القسط الشهري التقريبي: ${fmtNum(u['Monthly Installment'])} جنيه` : '',
-      u['Monthly Installment'] ? `📅 القسط الربع سنوي التقريبي: ${fmtNum(Number(u['Monthly Installment']) * 3)} جنيه` : '',
+      _inst ? `📆 ${_inst.label}: ${_inst.amountText} — ${_inst.freqText}` : '',
+      _inst && _inst.equivText ? `   (${_inst.equivText} — ${_inst.note})` : '',
       u['Other Payment Plans'] === 'نعم' ? '✅ متاح أنظمة سداد أخرى' : '',
       _mdShare ? (_mdShare === 'بدون وديعة صيانة' ? '🛠 بدون وديعة صيانة' : `🛠 وديعة الصيانة: ${_mdShare}`) : '', // سطر مستقل للعرض بس — مش داخل في أي إجمالي
       u['Delivery Date'] ? `📅 التسليم: ${u['Delivery Date']}` : '',
@@ -10322,6 +10363,7 @@
         'Project Name': devDisplayName_(u['Project Name']),
       })); // كل الحقول النصية مهرَّبة قبل قوالب الـ PDF (نفس النص المعروض، بدون تفسير HTML)
 
+      const _pdfInst = installmentDisplay_(u); // (2026-11-28) قسط واحد دوري + المكافئ الشهري للتوضيح بس (نصوص ثابتة + أرقام)
       const detailRow = (label, value) => value ? `
         <div style="padding:8px 0; border-bottom:1px solid #E2E2E6; display:flex; justify-content:space-between; font-size:12px;">
           <span style="color:#6B6B72;">${label}</span>
@@ -10401,21 +10443,16 @@
             <div style="font-size:10px;color:#6B6B72;">المقدم</div>
             <div style="font-size:13px;font-weight:700;color:#16161A;">${u['Down Payment']}% = ${fmtNum(u['Down Payment Value'])} جنيه</div>
           </div>` : '<div></div>'}
-          ${u['Monthly Installment'] ? `
-          <div style="background:#FBF1E2;border-radius:8px;padding:10px 12px;">
-            <div style="font-size:10px;color:#6B6B72;">القسط الشهري</div>
-            <div style="font-size:13px;font-weight:700;color:#16161A;">${fmtNum(u['Monthly Installment'])} جنيه</div>
-          </div>` : '<div></div>'}
           ${u['Payment Count'] ? `
           <div style="background:#FBF1E2;border-radius:8px;padding:10px 12px;">
             <div style="font-size:10px;color:#6B6B72;">الدفعات</div>
             <div style="font-size:13px;font-weight:700;color:#16161A;">${u['Payment Count']} × ${fmtNum(u['Payment Amount Value'])} جنيه</div>
           </div>` : '<div></div>'}
-          ${u['Monthly Installment'] ? `
-          <div style="background:#FBF1E2;border-radius:8px;padding:10px 12px;">
-            <div style="font-size:10px;color:#6B6B72;">القسط الربع سنوي</div>
-            <div style="font-size:13px;font-weight:700;color:#16161A;">${fmtNum(Number(u['Monthly Installment']) * 3)} جنيه</div>
-          </div>` : '<div></div>'}
+          ${_pdfInst ? `
+          <div style="grid-column:1 / -1;background:#FBF1E2;border-radius:8px;padding:10px 12px;">
+            <div style="font-size:15px;font-weight:700;color:#16161A;"><span style="font-size:10px;font-weight:400;color:#6B6B72;">${_pdfInst.label}</span> ${_pdfInst.amountText} <span style="font-size:10px;font-weight:400;color:#6B6B72;">— ${_pdfInst.freqText}</span></div>
+            ${_pdfInst.equivText ? `<div style="font-size:10px;color:#6B6B72;">${_pdfInst.equivText} · ${_pdfInst.note}</div>` : ''}
+          </div>` : ''}
         </div>
         <div style="padding-bottom:20px;"></div>
       `;
