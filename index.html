@@ -5125,6 +5125,12 @@
     .aq-avg-excluded-wrap { overflow-x: auto; }
     #priceStatsModal .aq-avg-excluded { margin-top: 16px; }
     #aqAvgStatusChip[hidden] { display: none !important; }
+    /* Gemini Phase 7B — مراجعة إلزامية لحقول الاستخراج (توكنز موجودة فقط، بلا تغيير خط/تصميم) */
+    #editForm .aq-ai-review-pending { outline: 2px solid var(--aq-color-warning); outline-offset: 1px; }
+    #editModal .aq-ai-review-note { color: var(--aq-color-warning); white-space: pre-line; margin-top: 4px; }
+    #editModal .aq-ai-review-note.is-done { color: var(--aq-color-text-muted); }
+    #editForm .aq-ai-review-confirm { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; cursor: pointer; font-weight: 700; }
+    #editForm .aq-ai-review-confirm input { width: auto; min-height: 0; margin: 0; }
   </style>
 </head>
 <body>
@@ -7547,6 +7553,7 @@
   });
 
   function openAddUnitModal() {
+    clearAiReview_();   // Gemini Phase 7B (و«تفريغ النموذج» و«عرض السعر» وبعد نجاح الحفظ — كلهم بيمرّوا من هنا)
     editModalMode = 'add';
     currentEditUnitId = null;
     editModal.classList.remove('aq-quote-mode');   // ضبط افتراضي: وضع "إضافة" ليس حاسبة عرض سعر (تُضبط في openQuoteMode أدناه)
@@ -7740,6 +7747,7 @@
     };
   }
   document.getElementById('quoteExportBtn').addEventListener('click', function () {
+    if (aiReviewBlocks_('تصدير الـ PDF')) return;   // Gemini Phase 7B
     // وضع تعديل SALES ("نسخ"): تصدير نفس الوحدة المفتوحة (برقمها الحقيقي) — لا إنشاء وحدة.
     if (editModalMode === 'edit') { downloadUnitPDF(buildQuoteUnitObject(true), quoteBtnShim(this)); return; }
     if (!quoteValidateMinimum()) return;
@@ -7747,6 +7755,7 @@
     downloadUnitPDF(buildQuoteUnitObject(), quoteBtnShim(this));
   });
   document.getElementById('quoteWhatsAppBtn').addEventListener('click', function () {
+    if (aiReviewBlocks_('المشاركة على واتساب')) return;   // Gemini Phase 7B
     if (editModalMode === 'edit') { shareOnWhatsApp(buildQuoteUnitObject(true)); return; }  // وضع تعديل SALES: نفس الوحدة المفتوحة
     if (!quoteValidateMinimum()) return;
     shareOnWhatsApp(buildQuoteUnitObject());   // نفس buildUnitShareText — لا بيانات ناقصة
@@ -7931,10 +7940,19 @@
             msg.textContent = res.message;
             return;
           }
+          // Gemini Phase 7B: سنة التسليم اللي كانت في الفورم قبل الاستخراج (محفوظة أو مكتوبة) — عشان سنة ناقصة ما تمسحهاش
+          var _ddBefore = editForm.elements['deliveryDate'];
+          var _prevDelivery = (_ddBefore && typeof _ddBefore.value === 'string') ? _ddBefore.value : '';
           fillEditFormFromAI(res.data);
+          // Gemini Phase 7B: أزرار «وحدة مشابهة» القديمة بتحفظ بيانات قبل الاستخراج ده ⇒ تتشال
+          if (document.getElementById('editDifferentUnitBtn')) { editMsg.innerHTML = ''; editMsg.className = ''; editMsg.style.display = 'none'; }
+          applyAiReview_(res.data, { prevDelivery: _prevDelivery });
           msg.style.display = 'block';
-          msg.style.color = 'var(--success-fg)';
-          msg.textContent = 'تم استخراج البيانات - راجعها كويس قبل الحفظ (وضيف الصور)';
+          var _aiPending = aiReviewRefresh_().length;
+          msg.style.color = _aiPending ? 'var(--aq-color-warning)' : 'var(--success-fg)';
+          msg.textContent = _aiPending
+            ? 'تم استخراج البيانات — فيه ' + _aiPending + ' حقل محتاج تأكيد مراجعة (متعلّمين تحت) قبل الحفظ أو التصدير'
+            : 'تم استخراج البيانات - راجعها كويس قبل الحفظ (وضيف الصور)';
         })
         .withFailureHandler(function(err) {
           btn.disabled = false;
@@ -8012,6 +8030,7 @@
   }
 
   function cloneUnit(unitId) {
+    clearAiReview_();   // Gemini Phase 7B
     editModalMode = 'clone';
     editModal.classList.remove('aq-quote-mode');   // استنساخ وحدة - ليس حاسبة عرض سعر
     unitWritePin = ''; // التفويض عبر بيانات الدخول (getAuthCreds) والدور — السيرفر بيتحقق من CLONE_UNIT
@@ -11844,6 +11863,7 @@
     }
     google.script.run.withSuccessHandler(function(typeDefaults) {
       if (!typeDefaults) { showToast('مفيش بيانات كفاية لنفس نوع العقار ده في المشروع', 'error'); return; }
+      var _ddBeforeSimilar = editForm.elements['deliveryDate'].value;   // Gemini Phase 7B (N2)
       if (typeDefaults.finishing) editForm.elements['finishing'].value = typeDefaults.finishing;
       if (typeDefaults.view) editForm.elements['view'].value = typeDefaults.view;
       if (typeDefaults.paymentMethod) editForm.elements['paymentMethod'].value = typeDefaults.paymentMethod;
@@ -11853,6 +11873,7 @@
       if (typeDefaults.deliveryDate) editForm.elements['deliveryDate'].value = typeDefaults.deliveryDate;
       if (typeDefaults.otherPaymentPlans) editForm.elements['otherPaymentPlans'].value = typeDefaults.otherPaymentPlans;
       calcEditMonthlyInstallment();
+      aiReviewAfterSimilarFill_(_ddBeforeSimilar);   // Gemini Phase 7B (N2): سنة من وحدة مشابهة ما بتحلّش مراجعة السنة من غير تأكيد صريح
       showToast('اتملت بيانات الدفع والتشطيب تلقائيًا من آخر وحدة بنفس المشروع والنوع - راجعها وعدّل اللي محتاج تغيير', 'info');
     }).withFailureHandler(apiFailure_('تعذّر جلب بيانات آخر وحدة مشابهة')).getProjectTypeDefaults(dev, proj, currentType, getAuthCreds());
   }
@@ -11899,6 +11920,7 @@
   window.salesEditExistingUnit = salesOpenUnitView;  // توافق خلفي مع أي onclick قديم مُخبَّأ
 
   function loadUnitIntoEditForm(unitId) {
+    clearAiReview_();   // Gemini Phase 7B
     editModalMode = 'edit';
     currentEditUnitId = unitId;
     editModal.classList.remove('aq-quote-mode');   // تعديل/عرض وحدة حقيقية - ليس حاسبة عرض سعر (قفل SALES للقراءة فقط يبقى كما كان)
@@ -12178,6 +12200,7 @@
   });
 
   function closeEditModal() {
+    clearAiReview_();   // Gemini Phase 7B
     editModal.classList.remove('open');
     currentEditUnitId = null;
     verifiedPin = null;
@@ -12227,6 +12250,315 @@
     e.preventDefault();
   });
 
+  /* ============================================================
+   * Gemini Phase 7B — مراجعة بشرية إلزامية لنتائج استخراج الذكاء الاصطناعي قبل الحفظ والتصدير.
+   * المصدر: data.aiReview من extractUnitDataWithAI (الباك إند، المرحلة 7) + حارس سنة تسليم محلي.
+   * قرارات المالك (7B):
+   *  1) تأكيد صريح لكل حقل (مربع «راجعت القيمة على المصدر»).
+   *  2) تعديل القيمة مش تأكيد، وأي تغيير بعد التأكيد بيلغيه تلقائيًا.
+   *  3) سنة تسليم ناقصة (زي 202) ما بتتعتمدش: سنة كاملة 4 أرقام أو تأكيد «السنة مش معروفة».
+   *  4) الحفظ (كل المسارات بتبدأ من submit) + تصدير PDF + واتساب ممنوعين طول ما فيه حقل معلّق.
+   *  5) فحص صورة unknown / requiresReview:false = تنبيه عام واضح بس، من غير منع.
+   *  6) مفيش aiRawInput ولا أي بيانات جديدة بتتبعت (المربعات من غير name ⇒ برّه FormData).
+   * الحدود: حماية واجهة ضد التجاوز بالغلط — مش حماية ضد نداء API مباشر بجلسة صالحة.
+   * كل النصوص textContent بس (مفيش innerHTML لأي قيمة جاية من الموديل).
+   * ============================================================ */
+  var aiReviewState_ = null; // { general: bool, messages: [], items: [{ key, reason, value, rawValue, el, confirmed, confirmedValue, unknownConfirmed, note, cb }] }
+  var AI_REVIEW_YEAR_ = 'incomplete_delivery_year';
+  var AI_REVIEW_REASON_TEXT_ = {
+    image_low_quality: 'الصورة ضعيفة الجودة — القيمة دي ممكن تكون مقروءة غلط. قارنها بالمصدر.',
+    incomplete_delivery_year: 'سنة التسليم في المصدر مش كاملة، فما اتعتمدتش.'
+  };
+  function aiReviewToLatin_(s) { return String(s == null ? '' : s).replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }); }
+  function aiReviewIsFullYear_(v) { return /^\d{4}$/.test(aiReviewToLatin_(v).trim()); }
+  /** السنة الحالية وقت المعالجة (توقيت القاهرة، زي باقي النظام) — ديناميكي، مفيش سنة مكتوبة في الكود. */
+  function aiReviewCurrentYear_() {
+    try {
+      var y = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Cairo', year: 'numeric' }).format(new Date());
+      if (/^\d{4}$/.test(y)) return y;
+    } catch (_e) {}
+    return String(new Date().getFullYear());
+  }
+  /**
+   * قرار المالك: «استلام فوري» (عربي أو إنجليزي) = السنة الحالية.
+   * مطابقة للقيمة كلها بس (مش جزء من نص أطول) — أي صياغة تانية أو غامضة ما بتتحوّلش.
+   */
+  function aiReviewIsImmediateDelivery_(v) {
+    var s = aiReviewToLatin_(v).replace(/[ً-ْـ]/g, '').replace(/[.!،,:;\-–—()«»"']/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!s) return false;
+    return /^(?:جاهز(?:ة|ه)? (?:ل|لل)?)?(?:ال)?(?:استلام|تسليم) (?:ال)?فور(?:ي|ى)$/.test(s) ||
+      /^(?:ready for )?immediate (?:delivery|handover)$/.test(s);
+  }
+  /** أرقام بس ومش 4 (زي 202) = سنة ناقصة ⇒ عمرها ما تبقى baseline ولا تتعتمد. */
+  function aiReviewIsPartialYear_(v) { var s = aiReviewToLatin_(v).trim(); return /^\d+$/.test(s) && s.length !== 4; }
+  /** القيمة اللي كانت في الخانة قبل الاستخراج ⇒ baseline: فاضي/سنة ناقصة ⇒ ''، استلام فوري ⇒ السنة الحالية، غير كده القيمة نفسها. */
+  function aiReviewBaselineOf_(v) {
+    var raw = String(v == null ? '' : v);
+    if (!raw.trim() || aiReviewIsPartialYear_(raw)) return { value: '', orig: '' };
+    if (aiReviewIsImmediateDelivery_(raw)) return { value: aiReviewCurrentYear_(), orig: raw.trim() };
+    return { value: raw, orig: '' };
+  }
+  function aiReviewFieldEl_(key) {
+    if (typeof key !== 'string' || !/^[A-Za-z0-9]{1,40}$/.test(key)) return null;
+    var el = editForm.elements[key];
+    return (el && el.tagName && typeof el.value === 'string' && el.parentElement) ? el : null; // مجموعات radio = مش مدعومة
+  }
+  function aiReviewFieldLabel_(it) {
+    var lb = it.el.parentElement && it.el.parentElement.querySelector('label');
+    return (lb && lb.textContent.trim()) || it.key;
+  }
+  function aiReviewItemResolved_(it) {
+    var v = String(it.el.value);
+    if (it.reason === AI_REVIEW_YEAR_) {
+      // سنة محفوظة قبل الاستخراج (baseline): المصدر الجديد ما أكّدهاش ⇒ ما تتحسبش «اتراجعت» غير بقرار صريح
+      if (it.baseline && v === it.baseline) return !!it.keepConfirmed;
+      return aiReviewIsFullYear_(v) || (!!it.unknownConfirmed && v.trim() === '');
+    }
+    // صف دفعة إضافية اتشال (مخفي وفاضي) = مفيش قيمة من الموديل هتتبعت
+    if (!it.el.getClientRects().length && v.trim() === '') return true;
+    return !!it.confirmed && v === it.confirmedValue;
+  }
+  function aiReviewBuildNote_(it) {
+    var note = document.createElement('div');
+    note.className = 'aq-form-hint aq-ai-review-note';
+    note.setAttribute('role', 'status');
+    note.setAttribute('data-ai-review-key', it.key);
+    var txt = document.createElement('div');
+    var lines = ['⚠️ ' + (AI_REVIEW_REASON_TEXT_[it.reason] || 'القيمة دي محتاجة مراجعة على المصدر.')];
+    var bIsYear = aiReviewIsFullYear_(it.baseline);
+    var bNoun = bIsYear ? 'السنة' : 'القيمة';
+    var bConv = it.baselineOrig ? ' («' + it.baselineOrig + '» = استلام فوري ⇒ السنة الحالية)' : '';
+    if (it.reason === AI_REVIEW_YEAR_ && it.baseline && it.baselineKind === 'similar') {
+      lines.push('السنة دي اتملت من آخر وحدة مشابهة: ' + it.baseline + bConv + ' — مش من المصدر' + (it.rawValue ? ' (المصدر فيه «' + it.rawValue + '»)' : '') + '.');
+      lines.push('أكّدها صراحةً، أو اكتب سنة تانية كاملة (4 أرقام).');
+    } else if (it.reason === AI_REVIEW_YEAR_ && it.baseline) {
+      var bWhere = it.baselineKind === 'saved' ? bNoun + ' المحفوظة قبل الاستخراج: ' : bNoun + ' اللي كانت في الفورم قبل الاستخراج: ';
+      lines.push(bWhere + it.baseline + bConv + ' — المصدر الجديد ما أكّدهاش' + (it.rawValue ? ' (فيه «' + it.rawValue + '»)' : '') + '.');
+      lines.push('احتفظ ب' + bNoun + (it.baselineKind === 'saved' ? ' المحفوظة' : ' الحالية') + ' صراحةً، أو اكتب سنة جديدة كاملة (4 أرقام).');
+    } else if (it.reason === AI_REVIEW_YEAR_) {
+      if (it.rawValue) lines.push('المصدر فيه: «' + it.rawValue + '»');
+      lines.push('اكتب السنة كاملة (4 أرقام)، أو سيب الخانة فاضية وعلّم إن السنة مش معروفة.');
+    }
+    txt.textContent = lines.join('\n');
+    var lab = document.createElement('label');
+    lab.className = 'aq-ai-review-confirm';
+    var cb = document.createElement('input');
+    cb.type = 'checkbox';   // من غير name ⇒ مش جزء من FormData ولا بيتبعت للسيرفر
+    var span = document.createElement('span');
+    span.textContent = it.reason === AI_REVIEW_YEAR_ ? 'السنة مش معروفة' : 'راجعت القيمة على المصدر';
+    lab.appendChild(cb); lab.appendChild(span);
+    note.appendChild(txt);
+    if (it.reason === AI_REVIEW_YEAR_ && it.baseline) {
+      // مربع «احتفظ…» (ظاهر بس والخانة = السنة المحفوظة). «مش معروفة» بيظهر بس لو الموظف فضّى الخانة بإيده.
+      var klab = document.createElement('label');
+      klab.className = 'aq-ai-review-confirm';
+      var kcb = document.createElement('input');
+      kcb.type = 'checkbox';   // من غير name
+      var kspan = document.createElement('span');
+      kspan.textContent = it.baselineKind === 'similar'
+        ? 'أكّد السنة من آخر وحدة مشابهة (' + it.baseline + ')'
+        : 'احتفظ ب' + bNoun + (it.baselineKind === 'saved' ? ' المحفوظة' : ' الحالية') + ' (' + it.baseline + ') — المصدر الجديد ما أكّدهاش';
+      klab.appendChild(kcb); klab.appendChild(kspan);
+      note.appendChild(klab);
+      kcb.addEventListener('change', function () { it.keepConfirmed = kcb.checked; aiReviewRefresh_(); });
+      it.keepLab = klab; it.keepCb = kcb; it.unknownLab = lab;
+    }
+    note.appendChild(lab);
+    cb.addEventListener('change', function () {
+      if (it.reason === AI_REVIEW_YEAR_) it.unknownConfirmed = cb.checked;
+      else { it.confirmed = cb.checked; it.confirmedValue = cb.checked ? String(it.el.value) : null; }
+      aiReviewRefresh_();
+    });
+    it.note = note; it.cb = cb;
+    it.el.parentElement.appendChild(note);
+  }
+  function aiReviewSummaryEl_() {
+    var el = document.getElementById('aiReviewSummary');
+    if (el) return el;
+    var anchor = document.getElementById('unitAddAiExtractMsg');
+    if (!anchor || !anchor.parentElement) return null;
+    el = document.createElement('div');
+    el.id = 'aiReviewSummary';
+    el.className = 'aq-form-hint aq-ai-review-note';
+    el.setAttribute('role', 'status');
+    el.style.display = 'none';
+    anchor.insertAdjacentElement('afterend', el);
+    return el;
+  }
+  function aiReviewRenderSummary_(pending) {
+    var el = aiReviewSummaryEl_();
+    if (!el) return;
+    var st = aiReviewState_;
+    if (!st || (!st.items.length && !st.general && !st.messages.length)) { el.textContent = ''; el.style.display = 'none'; return; }
+    var lines = st.messages.slice();
+    if (st.general) lines.push('⚠️ ما قدرناش نتأكد من جودة الصورة — راجع كل الأرقام على المصدر قبل الحفظ.');
+    if (st.items.length) {
+      lines.push(pending.length
+        ? 'فاضل ' + pending.length + ' حقل محتاج تأكيد مراجعة قبل الحفظ أو التصدير (متعلّمين تحت).'
+        : '✓ كل الحقول المعلَّمة اتراجعت.');
+    }
+    el.textContent = lines.join('\n');
+    el.classList.toggle('is-done', !!st.items.length && !pending.length && !st.general);
+    el.style.display = 'block';
+  }
+  /** بيحدّث العلامات ويرجّع الحقول المعلّقة. أي تغيير في القيمة بعد التأكيد بيلغي التأكيد (حتى لو التغيير برمجي من غير حدث). */
+  function aiReviewRefresh_() {
+    if (!aiReviewState_) return [];
+    var pending = [];
+    aiReviewState_.items.forEach(function (it) {
+      if (it.reason !== AI_REVIEW_YEAR_ && it.confirmed && String(it.el.value) !== it.confirmedValue) {
+        it.confirmed = false; it.confirmedValue = null;
+        if (it.cb) it.cb.checked = false;   // المربع بيتلمس بس لما التأكيد يتلغي (عشان ما نعكسش ضغطة المستخدم)
+      }
+      if (it.reason === AI_REVIEW_YEAR_ && it.baseline) {
+        var yv = String(it.el.value);
+        if (it.keepConfirmed && yv !== it.baseline) { it.keepConfirmed = false; if (it.keepCb) it.keepCb.checked = false; }
+        if (it.unknownConfirmed && yv.trim() !== '') { it.unknownConfirmed = false; if (it.cb) it.cb.checked = false; }
+        if (it.keepLab) it.keepLab.style.display = yv === it.baseline ? '' : 'none';
+        if (it.unknownLab) it.unknownLab.style.display = yv.trim() === '' ? '' : 'none';
+      }
+      var ok = aiReviewItemResolved_(it);
+      it.el.classList.toggle('aq-ai-review-pending', !ok);
+      if (it.note) it.note.classList.toggle('is-done', ok);
+      if (!ok) pending.push(it);
+    });
+    aiReviewRenderSummary_(pending);
+    return pending;
+  }
+  function clearAiReview_() {
+    if (aiReviewState_) aiReviewState_.items.forEach(function (it) {
+      if (it.note && it.note.parentElement) it.note.parentElement.removeChild(it.note);
+      it.el.classList.remove('aq-ai-review-pending');
+    });
+    aiReviewState_ = null;
+    var s = document.getElementById('aiReviewSummary');
+    if (s) { s.textContent = ''; s.style.display = 'none'; }
+  }
+  /**
+   * بعد fillEditFormFromAI: بيقرا data.aiReview ويعمل حالة المراجعة.
+   * الحقول المعلّقة من استخراج سابق، واللي لسه ماسكة نفس قيمة الموديل، بتفضل معلّقة
+   * (fillEditFormFromAI ما بيمسحش القيم القديمة لو الاستخراج الجديد سابها فاضية).
+   */
+  function applyAiReview_(data, opts) {
+    var prevDelivery = opts && typeof opts.prevDelivery === 'string' ? opts.prevDelivery : '';
+    // أي قيمة كانت في الخانة قبل الاستخراج (مش فاضية ومش سنة ناقصة) — «استلام فوري» ⇒ السنة الحالية
+    var bl = aiReviewBaselineOf_(prevDelivery);
+    var yearBaseline = bl.value, yearBaselineOrig = bl.orig;
+    var baselineKind = (editModalMode === 'edit' || editModalMode === 'clone') ? 'saved' : 'current';   // نص المربع: «المحفوظة» vs «الحالية»
+    var carry = [];
+    if (aiReviewState_) aiReviewState_.items.forEach(function (it) {
+      if (aiReviewItemResolved_(it)) return;
+      if (it.reason === AI_REVIEW_YEAR_ || String(it.el.value) === String(it.value)) carry.push(it);
+    });
+    clearAiReview_();
+    var review = (data && typeof data.aiReview === 'object' && data.aiReview && !Array.isArray(data.aiReview)) ? data.aiReview : null;
+    var items = [], seen = {};
+    function add(key, reason, value, rawValue) {
+      if (seen[key]) return;
+      var el = aiReviewFieldEl_(key);
+      if (!el) return;
+      seen[key] = true;
+      items.push({ key: key, reason: typeof reason === 'string' ? reason : '', value: value == null ? '' : String(value), rawValue: rawValue == null ? '' : String(rawValue).slice(0, 40), el: el, confirmed: false, confirmedValue: null, unknownConfirmed: false, baseline: '', baselineOrig: '', baselineKind: '', keepConfirmed: false });
+    }
+    // قرار المالك: المصدر الجديد قال «استلام فوري» ⇒ سنة التسليم = السنة الحالية (مش سنة ناقصة)
+    var immediateNote = '';
+    function applyImmediate(srcText) {
+      var ddEl0 = aiReviewFieldEl_('deliveryDate');
+      if (!ddEl0) return false;
+      var cy = aiReviewCurrentYear_();
+      ddEl0.value = cy;
+      seen.deliveryDate = true;
+      immediateNote = 'ℹ️ المصدر قال «' + String(srcText).trim().slice(0, 40) + '» = استلام فوري ⇒ سنة التسليم اتحطت السنة الحالية (' + cy + ').';
+      return true;
+    }
+    if (review && Array.isArray(review.fields)) review.fields.slice(0, 60).forEach(function (f) {
+      if (!f || typeof f !== 'object') return;
+      if (f.key === 'deliveryDate' && f.reason === AI_REVIEW_YEAR_ && !seen.deliveryDate && aiReviewIsImmediateDelivery_(f.rawValue) && applyImmediate(f.rawValue)) return;
+      add(f.key, f.reason, f.value, f.rawValue);
+    });
+    // حارس محلي (قرار 3) — شغّال حتى لو الباك إند ما رجّعش aiReview: سنة مش 4 أرقام ما بتتعتمدش
+    var dd = data && data.deliveryDate;
+    if (dd != null && !seen.deliveryDate && aiReviewIsImmediateDelivery_(dd)) applyImmediate(dd);
+    if (dd != null && String(dd).trim() !== '' && !aiReviewIsFullYear_(dd) && !seen.deliveryDate) {
+      var ddEl = aiReviewFieldEl_('deliveryDate');
+      if (ddEl && !yearBaseline && String(ddEl.value) === String(dd)) ddEl.value = '';   // اتملت من الموديل حالًا ⇒ تتشال (لو مفيش سنة محفوظة قبلها)
+      add('deliveryDate', AI_REVIEW_YEAR_, '', dd);
+    }
+    carry.forEach(function (it) { if (!seen[it.key]) { seen[it.key] = true; items.push({ key: it.key, reason: it.reason, value: it.value, rawValue: it.rawValue, el: it.el, confirmed: false, confirmedValue: null, unknownConfirmed: false, baseline: it.baseline || '', baselineOrig: it.baselineOrig || '', baselineKind: it.baselineKind || '', keepConfirmed: false }); } });
+    // سنة ناقصة + قيمة كانت في الخانة قبل الاستخراج ⇒ القيمة القديمة ترجع (ما تتمسحش) وتفضل معلّقة لحد قرار صريح
+    items.forEach(function (it) {
+      if (it.reason !== AI_REVIEW_YEAR_) return;
+      if (!it.baseline && yearBaseline) { it.baseline = yearBaseline; it.baselineOrig = yearBaselineOrig; it.baselineKind = baselineKind; }
+      if (it.baseline && String(it.el.value) !== it.baseline && !aiReviewIsFullYear_(it.el.value)) it.el.value = it.baseline;
+    });
+    var messages = (review && Array.isArray(review.messages)) ? review.messages.filter(function (m) {
+      if (typeof m !== 'string' || !m) return false;
+      // رسالة الباك إند العامة عن السنة الناقصة ما تنطبقش لو السنة اتحوّلت من «استلام فوري»
+      return !(immediateNote && !items.some(function (it) { return it.reason === AI_REVIEW_YEAR_; }) && m.indexOf('سنة التسليم') === 0);
+    }).slice(0, 5).map(function (m) { return '⚠️ ' + m.slice(0, 300); }) : [];
+    if (immediateNote) messages.push(immediateNote);
+    var general = !!(review && (review.requiresReview === false || (review.image && review.image.quality === 'unknown')));
+    if (!items.length && !messages.length && !general) return;
+    aiReviewState_ = { general: general, messages: messages, items: items };
+    items.forEach(aiReviewBuildNote_);
+    aiReviewRefresh_();
+  }
+  /**
+   * N2: بعد «جيب آخر وحدة مشابهة». لو فيه مراجعة سنة والزرار غيّر السنة ⇒ السنة الجديدة (من وحدة محفوظة، مش من المصدر)
+   * تبقى معلّقة لحد تأكيد صريح «أكّد السنة من آخر وحدة مشابهة». باقي الحقول: تغيير القيمة بيلغي تأكيدها (القاعدة الحالية).
+   */
+  function aiReviewAfterSimilarFill_(prevDelivery) {
+    if (!aiReviewState_) return;
+    var el = aiReviewFieldEl_('deliveryDate');
+    if (el && String(el.value) !== String(prevDelivery == null ? '' : prevDelivery)) {
+      var yIt = null;
+      aiReviewState_.items.forEach(function (it) { if (it.key === 'deliveryDate' && it.reason === AI_REVIEW_YEAR_) yIt = it; });
+      var b = yIt ? aiReviewBaselineOf_(el.value) : null;
+      if (yIt && b.value) {
+        if (String(el.value) !== b.value) el.value = b.value;   // «استلام فوري» محفوظ في الوحدة المشابهة ⇒ السنة الحالية
+        if (yIt.note && yIt.note.parentElement) yIt.note.parentElement.removeChild(yIt.note);
+        yIt.baseline = b.value; yIt.baselineOrig = b.orig; yIt.baselineKind = 'similar';
+        yIt.keepConfirmed = false; yIt.unknownConfirmed = false; yIt.keepLab = null; yIt.keepCb = null; yIt.unknownLab = null;
+        aiReviewBuildNote_(yIt);
+      }
+    }
+    aiReviewRefresh_();
+  }
+  /** الحارس: true = ممنوع (فيه حقول معلّقة). opts.keepMsg = ما تكتبش فوق editMsg (فيه أزرار «وحدة مشابهة»). */
+  function aiReviewBlocks_(actionLabel, opts) {
+    var pending = aiReviewRefresh_();
+    if (!pending.length) return false;
+    var text = 'فيه ' + pending.length + ' حقل من استخراج الذكاء الاصطناعي محتاج تأكيد مراجعة قبل ' + actionLabel + ': ' +
+      pending.map(aiReviewFieldLabel_).join('، ');
+    if (!(opts && opts.keepMsg)) { editMsg.className = 'error'; editMsg.textContent = text; editMsg.style.display = 'block'; }
+    if (typeof showToast === 'function') showToast(text, 'error');
+    try { pending[0].el.scrollIntoView({ block: 'center', behavior: 'smooth' }); pending[0].el.focus({ preventScroll: true }); } catch (_e) {}
+    return true;
+  }
+  function aiReviewOnFormEdit_(e) {
+    if (!aiReviewState_) return;
+    if (e && e.target && e.target.closest && e.target.closest('.aq-ai-review-note')) return; // مربعات المراجعة ليها handler خاص
+    aiReviewRefresh_();
+  }
+  editForm.addEventListener('input', aiReviewOnFormEdit_);
+  editForm.addEventListener('change', aiReviewOnFormEdit_);
+  editForm.addEventListener('reset', function () { clearAiReview_(); });
+  window.__aqAiReviewPending = function () { return aiReviewRefresh_().map(function (it) { return it.key; }); }; // تشخيص/اختبار — قراءة بس
+
+  /** بيانات الفورم زي ما هي دلوقتي (نفس بناء submit بالظبط): FormData + الصور + بيانات الدخول. */
+  function collectEditFormData_() {
+    const d = {};
+    new FormData(editForm).forEach((v, k) => d[k] = v);
+    d.images = editUnitImages.join(',');
+    Object.assign(d, getAuthCreds());
+    return d;
+  }
+  /** O1: مفاتيح هوية الوحدة في فحص التكرار (findSameUnitIgnoringPrice على السيرفر). تغيير أي منها بعد ظهور أزرار
+   *  «الوحدة المشابهة» ⇒ نتيجة الفحص القديمة (matchUnitId) ما تنفعش ⇒ لازم «حفظ» تاني.
+   *  السعر: مفتاح بس لزرار «وحدة مختلفة» (confirmAddAsNewUnit ما بيعيدش findDuplicateUnit اللي فيها السعر). */
+  var EDIT_MATCH_KEYS_ = ['district', 'developer', 'projectName', 'unitArea', 'floor'];
+  function editMatchKeyNorm_(v) { return String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toUpperCase(); }
+
   editForm.addEventListener('submit', function(e) {
     e.preventDefault();
     // (2026-10-26) طلب حفظ شغّال بالفعل (الزر متعطّل لحد ما الرد يرجع) — أي إرسال تاني يتجاهل.
@@ -12237,6 +12569,8 @@
     // فوق إزالة #editSaveBtn من الـ DOM ورفض الباك-إند. يغطّي إرسال النموذج بمفتاح Enter أيضًا.
     if (!canWriteUnitFromForm_()) { if (typeof showToast === 'function') showToast('صلاحيتك الحالية لا تسمح بحفظ التعديلات', 'error'); return; }
     if (editModalMode === 'edit' && !currentEditUnitId) return;
+    // Gemini Phase 7B: حقول من الذكاء الاصطناعي لسه ما اتأكدتش ⇒ مفيش حفظ (بيغطي addUnit و updateUnit والنسخ ومسارات «وحدة مشابهة»)
+    if (aiReviewBlocks_('الحفظ')) return;
 
     // منع حفظ خطة سداد تجعل المتبقي (Remaining Balance) سالبًا - نفس الحساب اللحظي
     // المعروض للمستخدم أعلاه (calcEditMonthlyInstallment)، يُعاد التحقق منه هنا مباشرة
@@ -12274,12 +12608,8 @@
     editSaveBtn.textContent = editModalMode === 'clone' ? 'جاري الإضافة...' : 'جاري الحفظ...';
     editMsg.style.display = 'none';
 
-    const data = {};
-    new FormData(editForm).forEach((v, k) => data[k] = v);
-    data.images = editUnitImages.join(',');
-    // المرحلة 1: نرفق بيانات دخول المستخدم عشان السيرفر يتحقق من دوره (ADD/EDIT_UNIT).
-    // data.pin (كلمة السر المشتركة) بيتبعت كمان كطريق احتياطي — السيرفر يقبل أي منهم.
-    Object.assign(data, getAuthCreds());
+    // المرحلة 1: نرفق بيانات دخول المستخدم عشان السيرفر يتحقق من دوره (ADD/EDIT_UNIT) — داخل collectEditFormData_.
+    const data = collectEditFormData_();
     // إضافة/استنساخ وحدة: نرفق كلمة السر اللي اتحققنا منها عشان السيرفر يتأكد من التفويض قبل أي كتابة
     // Phase 1B: لا حقل pin بعد الآن — التفويض داخل data.sessionToken (من getAuthCreds أعلاه)
 
@@ -12319,7 +12649,30 @@
             // (2026-10-26) أزرار الاختيار دي بتبعت طلب كتابة مباشرة — ضغطتين سريعتين كانوا بيعملوا وحدتين.
             // أول ضغطة تعطّل كل أزرار الاختيار؛ لو الطلب فشل ترجع تشتغل عشان المستخدم يعيد المحاولة.
             var _setChoicesDisabled = function (off) { editMsg.querySelectorAll('button').forEach(function (b) { b.disabled = off; }); };
-            var _choiceBusy = function () { if (editSaveBtn.disabled) return true; _setChoicesDisabled(true); return false; };
+            // O1: الأزرار كانت بتبعت `data` (لقطة وقت أول «حفظ»)، فأي تعديل بعد ظهورها كان بيضيع. دلوقتي كل ضغطة
+            // بتاخد بيانات الفورم الحالية (_choiceData)، بعد نفس تحققات submit. ولو مفتاح من مفاتيح فحص التكرار
+            // اتغيّر ⇒ الأزرار بتتشال ولازم «حفظ» تاني (عشان فحص التكرار يتعمل على البيانات الجديدة).
+            var _choiceData = null;
+            var _freshChoiceData = function (forNewUnit) {
+              calcEditMonthlyInstallment();
+              if (!editLastPlanCheck.ok) { showToast('إجمالي الدفعات (المقدم + الدفعة الحالية + الدفعات الإضافية) يتجاوز السعر بعد الخصم — راجع النسب/القيم المُدخلة قبل الحفظ.', 'error'); return null; }
+              var _ce = validateCashDiscountClient_();
+              if (_ce) { showCashDiscountError_(_ce); showToast(_ce, 'error'); return null; }
+              var _me = validateMaintenanceDepositClient_();
+              if (_me) { showMaintenanceDepositError_(_me); showToast(_me, 'error'); return null; }
+              var d = collectEditFormData_();
+              d.enteredBy = data.enteredBy;
+              var _changed = EDIT_MATCH_KEYS_.concat(forNewUnit ? ['price'] : []).filter(function (k) { return editMatchKeyNorm_(d[k]) !== editMatchKeyNorm_(data[k]); });
+              if (_changed.length) {
+                var _lbl = _changed.map(function (k) { var el = editForm.elements[k]; var lb = el && el.parentElement && el.parentElement.querySelector('label'); return (lb && lb.textContent.trim()) || k; }).join('، ');
+                editMsg.innerHTML = ''; editMsg.className = 'error'; editMsg.style.display = 'block';
+                editMsg.textContent = 'اتغيّر (' + _lbl + ') بعد فحص التكرار — اضغط «حفظ الوحدة الجديدة» تاني عشان الفحص يتعمل على البيانات الجديدة.';
+                showToast(editMsg.textContent, 'error');
+                return null;
+              }
+              return d;
+            };
+            var _choiceBusy = function (forNewUnit) { if (editSaveBtn.disabled) return true; if (aiReviewBlocks_('الحفظ', { keepMsg: true })) return true; _choiceData = _freshChoiceData(forNewUnit); if (!_choiceData) return true; _setChoicesDisabled(true); return false; };
             if (_canFullUpdate) document.getElementById('editSameUnitBtn').addEventListener('click', function() {
               if (_choiceBusy()) return;
               editSaveBtn.disabled = true; editSaveBtn.textContent = 'جاري التحديث...';
@@ -12329,40 +12682,40 @@
                 editMsg.className = res2.success ? 'success' : 'error';
                 editMsg.textContent = res2.message;
                 if (res2.success) { clearClientSearchCache(); runSearch(); resetAddUnitFormAfterSuccess(res2.message); }
-              }).withFailureHandler(apiFailure_('تعذّر تحديث الوحدة — لم يتم حفظ أي تعديل', function(){ try{ editSaveBtn.disabled=false; editSaveBtn.textContent='حفظ الوحدة الجديدة'; _setChoicesDisabled(false); }catch(e){} })).confirmAddAsSameUnit(data, res.matchUnitId);
+              }).withFailureHandler(apiFailure_('تعذّر تحديث الوحدة — لم يتم حفظ أي تعديل', function(){ try{ editSaveBtn.disabled=false; editSaveBtn.textContent='حفظ الوحدة الجديدة'; _setChoicesDisabled(false); }catch(e){} })).confirmAddAsSameUnit(_choiceData, res.matchUnitId);
             });
             if (_canTermsUpdate) document.getElementById('editSameTermsBtn').addEventListener('click', function() {
               if (_choiceBusy()) return;
               editSaveBtn.disabled = true; editSaveBtn.textContent = 'جاري تحديث السعر ونظام السداد...';
               // نرسل مجموعة مفاتيح تجارية/سداد محدّدة فقط — بدون أي حقل هوية. الباك-إند يتجاهل أي مفتاح آخر.
               var _terms = {
-                price: (data && data.price) || '',
-                discountPercent: (data && data.discountPercent) || '',
-                downPayment: (data && data.downPayment) || '',
-                downPaymentBase: (data && data.downPaymentBase) || '',
-                paymentAmount: (data && data.paymentAmount) || '',
-                paymentCount: (data && data.paymentCount) || '',
-                installmentYears: (data && data.installmentYears) || '',
-                paymentSchedule: (data && data.paymentSchedule) || '',
-                paymentMethod: (data && data.paymentMethod) || '',
-                otherPaymentPlans: (data && data.otherPaymentPlans) || '',
-                additionalPayment1: (data && data.additionalPayment1) || '', additionalPayment1Count: (data && data.additionalPayment1Count) || '', additionalPayment1Due: (data && data.additionalPayment1Due) || '',
-                additionalPayment2: (data && data.additionalPayment2) || '', additionalPayment2Count: (data && data.additionalPayment2Count) || '', additionalPayment2Due: (data && data.additionalPayment2Due) || '',
-                additionalPayment3: (data && data.additionalPayment3) || '', additionalPayment3Count: (data && data.additionalPayment3Count) || '', additionalPayment3Due: (data && data.additionalPayment3Due) || '',
-                additionalPayment4: (data && data.additionalPayment4) || '', additionalPayment4Count: (data && data.additionalPayment4Count) || '', additionalPayment4Due: (data && data.additionalPayment4Due) || '',
-                additionalPayment5: (data && data.additionalPayment5) || '', additionalPayment5Count: (data && data.additionalPayment5Count) || '', additionalPayment5Due: (data && data.additionalPayment5Due) || ''
+                price: (_choiceData && _choiceData.price) || '',
+                discountPercent: (_choiceData && _choiceData.discountPercent) || '',
+                downPayment: (_choiceData && _choiceData.downPayment) || '',
+                downPaymentBase: (_choiceData && _choiceData.downPaymentBase) || '',
+                paymentAmount: (_choiceData && _choiceData.paymentAmount) || '',
+                paymentCount: (_choiceData && _choiceData.paymentCount) || '',
+                installmentYears: (_choiceData && _choiceData.installmentYears) || '',
+                paymentSchedule: (_choiceData && _choiceData.paymentSchedule) || '',
+                paymentMethod: (_choiceData && _choiceData.paymentMethod) || '',
+                otherPaymentPlans: (_choiceData && _choiceData.otherPaymentPlans) || '',
+                additionalPayment1: (_choiceData && _choiceData.additionalPayment1) || '', additionalPayment1Count: (_choiceData && _choiceData.additionalPayment1Count) || '', additionalPayment1Due: (_choiceData && _choiceData.additionalPayment1Due) || '',
+                additionalPayment2: (_choiceData && _choiceData.additionalPayment2) || '', additionalPayment2Count: (_choiceData && _choiceData.additionalPayment2Count) || '', additionalPayment2Due: (_choiceData && _choiceData.additionalPayment2Due) || '',
+                additionalPayment3: (_choiceData && _choiceData.additionalPayment3) || '', additionalPayment3Count: (_choiceData && _choiceData.additionalPayment3Count) || '', additionalPayment3Due: (_choiceData && _choiceData.additionalPayment3Due) || '',
+                additionalPayment4: (_choiceData && _choiceData.additionalPayment4) || '', additionalPayment4Count: (_choiceData && _choiceData.additionalPayment4Count) || '', additionalPayment4Due: (_choiceData && _choiceData.additionalPayment4Due) || '',
+                additionalPayment5: (_choiceData && _choiceData.additionalPayment5) || '', additionalPayment5Count: (_choiceData && _choiceData.additionalPayment5Count) || '', additionalPayment5Due: (_choiceData && _choiceData.additionalPayment5Due) || ''
               };
               // خصم الكاش جزء من الشروط التجارية (مستقل عن discountPercent) — السيرفر بيتحقق منه على السعر الأصلي.
               // (W4) ده برضه «نفس الوحدة»: «غير محدد» = ما نبعتش المفتاحين أصلًا ← السيرفر بيسيب الخصم المحفوظ زي ما هو؛
               // «بدون خصم كاش» ('none') = مسح صريح؛ نسبة/مبلغ = تحديث.
-              if (data && data.cashDiscountType) {
-                _terms.cashDiscountType = data.cashDiscountType;
-                _terms.cashDiscountValue = (data.cashDiscountValue != null) ? String(data.cashDiscountValue) : '';
+              if (_choiceData && _choiceData.cashDiscountType) {
+                _terms.cashDiscountType = _choiceData.cashDiscountType;
+                _terms.cashDiscountValue = (_choiceData.cashDiscountValue != null) ? String(_choiceData.cashDiscountValue) : '';
               }
               // وديعة الصيانة (§5.3): «غير محدد» = ما نبعتش المفتاحين ← الوديعة المحفوظة تفضل؛ «بدون» / نسبة / مبلغ = تتبعت.
-              if (data && data.maintenanceDepositType) {
-                _terms.maintenanceDepositType = data.maintenanceDepositType;
-                _terms.maintenanceDepositValue = (data.maintenanceDepositValue != null) ? String(data.maintenanceDepositValue) : '';
+              if (_choiceData && _choiceData.maintenanceDepositType) {
+                _terms.maintenanceDepositType = _choiceData.maintenanceDepositType;
+                _terms.maintenanceDepositValue = (_choiceData.maintenanceDepositValue != null) ? String(_choiceData.maintenanceDepositValue) : '';
               }
               google.script.run.withSuccessHandler(function(res2) {
                 editSaveBtn.disabled = false; editSaveBtn.textContent = 'حفظ الوحدة الجديدة';
@@ -12373,7 +12726,7 @@
               }).withFailureHandler(apiFailure_('تعذّر تحديث الشروط التجارية — لم يتم حفظ أي تعديل', function(){ try{ editSaveBtn.disabled=false; editSaveBtn.textContent='حفظ الوحدة الجديدة'; _setChoicesDisabled(false); }catch(e){} })).updateUnitCommercialTerms(res.matchUnitId, _terms, getAuthCreds());
             });
             document.getElementById('editDifferentUnitBtn').addEventListener('click', function() {
-              if (_choiceBusy()) return;
+              if (_choiceBusy(true)) return;   // O1: وحدة جديدة ⇒ السعر كمان مفتاح فحص تكرار
               editSaveBtn.disabled = true; editSaveBtn.textContent = 'جاري الحفظ...';
               google.script.run.withSuccessHandler(function(res2) {
                 editSaveBtn.disabled = false; editSaveBtn.textContent = 'حفظ الوحدة الجديدة';
@@ -12381,7 +12734,7 @@
                 editMsg.className = res2.success ? 'success' : 'error';
                 editMsg.textContent = res2.message;
                 if (res2.success) { clearClientSearchCache(); runSearch(); resetAddUnitFormAfterSuccess(res2.message); }
-              }).withFailureHandler(apiFailure_('تعذّر حفظ الوحدة الجديدة — لم يتم حفظ أي بيانات', function(){ try{ editSaveBtn.disabled=false; editSaveBtn.textContent='حفظ الوحدة الجديدة'; _setChoicesDisabled(false); }catch(e){} })).confirmAddAsNewUnit(data);
+              }).withFailureHandler(apiFailure_('تعذّر حفظ الوحدة الجديدة — لم يتم حفظ أي بيانات', function(){ try{ editSaveBtn.disabled=false; editSaveBtn.textContent='حفظ الوحدة الجديدة'; _setChoicesDisabled(false); }catch(e){} })).confirmAddAsNewUnit(_choiceData);
             });
             return;
           }
