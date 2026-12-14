@@ -312,3 +312,120 @@
 
   /* --- الأسماء الدلالية للهوية العامة (تُستهلك في كل التطبيق) --- */
 }
+
+/* ==================================================================================================
+ * THEMES — Dark Premium (الافتراضي) + Deep Teal — اختيار لكل حساب (REPORTS/THEME_SYSTEM_RELEASE_REPORT.md)
+ * --------------------------------------------------------------------------------------------------
+ * 1) توكنز «قيم ثابتة سابقًا»: ألوان كانت مكتوبة مباشرة في قواعد index.html / aqar-shell.css.
+ *    القيم هنا = نفس القيم الحرفية القديمة بالضبط ⇒ Dark Premium من غير أي تغيير بصري.
+ * 2) html[data-theme="deep-teal"]: الثيم التاني. specificity (0,1,1) أعلى من :root (0,1,0)
+ *    فبيغلب كل تعريفات :root (هنا وفي index.html). ورقة التصدير .aq-pdf-sheet بتعيد تعريف
+ *    ألوانها محليًا ⇒ ملفات الـ PDF بتفضل فاتحة في الثيمين.
+ * مفيش data-theme = Dark Premium (الافتراضي، زي ما هو).
+ * ================================================================================================== */
+:root {
+  --aq-rgb-ink:              13,13,15;     /* كان rgba(13,13,15,…) — طبقات/تدرّجات فحمي فوق الصور */
+  --aq-rgb-accent:           242,169,59;   /* كان rgba(242,169,59,…) — توهّج/تظليل لون التمييز */
+  --aq-rgb-accent-glow:      233,104,46;   /* كان rgba(233,104,46,…) — ظل أزرار CTA */
+  --aq-lit-canvas:           #0D0D0F;
+  --aq-lit-deep:             #17171A;
+  --aq-lit-panel:            #1B1B20;
+  --aq-lit-surface-1:        #1F1F23;
+  --aq-lit-surface-2:        #232328;
+  --aq-lit-surface-3:        #26262B;
+  --aq-lit-surface-4:        #2A2A30;
+  --aq-lit-on-accent:        #1A1200;      /* نص فوق لون التمييز (كان مكتوب مباشرة) */
+  --aq-lit-on-accent-white:  #fff;         /* نص أبيض فوق لون التمييز في طبقات أقدم */
+  --aq-lit-option-text:      #F6F5F2;      /* نص عناصر <option> */
+  --aq-rgb-deep:             23,23,26;     /* كان rgba(23,23,26,…) — زجاج فحمي (بوابة الدخول/الكونسول/القوائم) */
+  --aq-rgb-secondary:        184,216,152;  /* كان rgba(184,216,152,…) — حدود/تظليل «متاح» */
+  --aq-lit-ud-box:           #17171C;      /* جسم نافذة تفاصيل الوحدة */
+  --aq-lit-ud-sec:           #232329;      /* أقسام تفاصيل الوحدة */
+  --aq-lit-ud-tile:          #2F2F37;      /* بلاطات تفاصيل الوحدة */
+  --aq-lit-role-sales:       #B8D898;      /* شارة دور السيلز */
+  --aq-lit-dash-bg:          #131317;      /* خلفية حاوية لوحة التحكم */
+  --aq-lit-card:             #202026;      /* جسم كارت الوحدة */
+  --aq-lit-card-media:       #2A2A31;      /* خلفية صورة كارت الوحدة */
+  --aq-lit-on-primary:       #111111;      /* نص فوق الأزرار الفاتحة (primary) */
+  --aq-lit-explore-bg:       #101012;      /* خلفية حاوية صفحة الاستكشاف */
+}
+
+/* ---- Deep Teal / Turquoise — مستوحى من الصورة المرجعية للمالك (اعتمده المالك 2026-12-14 بعد المعاينة المحلية) ---- */
+html[data-theme="deep-teal"] {
+  color-scheme: dark;
+  /* Brand / primary (في الثيم الداكن «primary» = لون النص الفاتح للأزرار الأساسية والأيقونات) */
+  --aq-color-primary:          #EAF6F7;
+  --aq-color-primary-deep:     #071F28;
+  --aq-color-primary-dark:     #FFFFFF;
+  --aq-color-on-primary:       #04242A;
+  /* Accent — Aqua */
+  --aq-color-accent:           #2DE2DC;
+  --aq-color-accent-hover:     #19C2C0;
+  --aq-color-accent-soft:      rgba(45,226,220,0.16);
+  --aq-color-accent-line:      rgba(45,226,220,0.45);
+  --aq-color-accent-text:      #2DE2DC;
+  --aq-color-on-accent:        #04242A;
+  --aq-color-on-accent-strong: #04242A;
+  /* Secondary — أخضر نعناعي (بدل اللايم): «متاح» أخضر زي الصورة المرجعية، ومميَّز عن الأكوا */
+  --aq-color-secondary:        #4FE0A6;
+  --aq-color-secondary-soft:   rgba(79,224,166,0.16);
+  --aq-color-secondary-line:   rgba(79,224,166,0.40);
+  /* Surfaces — سلّم تركوازي داكن */
+  --aq-color-canvas:           #061A22;
+  --aq-color-surface:          #0B2630;
+  --aq-color-surface-subtle:   #0F2E3A;
+  --aq-color-surface-accent:   #123542;
+  --aq-color-surface-muted:    #153A48;
+  --aq-color-surface-hover:    #1B4757;
+  /* Text */
+  --aq-color-text:             #EAF6F7;
+  --aq-color-text-secondary:   rgba(234,246,247,0.78);
+  --aq-color-text-muted:       #9FBCC2;
+  --aq-color-text-placeholder: #7FA0A8;
+  --aq-color-text-disabled:    rgba(234,246,247,0.38);
+  /* Borders — حدود تركوازية خفيفة */
+  --aq-color-border:           rgba(120,220,230,0.14);
+  --aq-color-border-strong:    rgba(120,220,230,0.28);
+  --aq-color-border-subtle:    rgba(120,220,230,0.10);
+  /* Status */
+  --aq-color-success:          #3DDC97;  --aq-color-success-bg: rgba(61,220,151,0.16);  --aq-color-success-border: rgba(61,220,151,0.38);
+  --aq-color-warning:          #F5B942;  --aq-color-warning-bg: rgba(245,185,66,0.18);  --aq-color-warning-border: rgba(245,185,66,0.40);
+  --aq-color-danger:           #F47272;  --aq-color-danger-bg:  rgba(244,114,114,0.18); --aq-color-danger-border:  rgba(244,114,114,0.40);
+  --aq-color-info:             #7FB8F0;  --aq-color-info-bg:    rgba(127,184,240,0.16); --aq-color-info-border:    rgba(127,184,240,0.38);
+  --aq-focus-ring:             0 0 0 3px rgba(45,226,220,0.35);
+  --aq-overlay:                rgba(2,14,19,0.78);
+  /* Header / glass / حدود قديمة (معرّفة في index.html :root) */
+  --aq-header-bg:              #08222C;
+  --aq-header-line:            rgba(120,220,230,0.12);
+  --pa-glass:                  rgba(6,26,34,0.62);
+  --pa-glass-line:             rgba(120,220,230,0.18);
+  --border-gold:               rgba(120,220,230,0.18);
+  --aq-border-gold:            rgba(120,220,230,0.16);
+  /* القيم الثابتة سابقًا */
+  --aq-rgb-ink:                6,26,34;
+  --aq-rgb-accent:             45,226,220;
+  --aq-rgb-accent-glow:        45,226,220;
+  --aq-lit-canvas:             #061A22;
+  --aq-lit-deep:               #071F28;
+  --aq-lit-panel:              #0D2B36;
+  --aq-lit-surface-1:          #0F2E3A;
+  --aq-lit-surface-2:          #123542;
+  --aq-lit-surface-3:          #153A48;
+  --aq-lit-surface-4:          #174050;
+  --aq-lit-on-accent:          #04242A;
+  --aq-lit-on-accent-white:    #04242A;
+  --aq-lit-option-text:        #EAF6F7;
+  --aq-rgb-deep:               7,31,40;
+  --aq-rgb-secondary:          79,224,166;
+  --aq-lit-ud-box:             #0B2630;
+  --aq-lit-ud-sec:             #0F2E3A;
+  --aq-lit-ud-tile:            #153A48;
+  --aq-lit-role-sales:         #4FE0A6;
+  --aq-role-sales-fg:          #4FE0A6;
+  --aq-role-sales-bg:          rgba(79,224,166,0.14);
+  --aq-lit-dash-bg:            #08202A;
+  --aq-lit-card:               #0C2832;
+  --aq-lit-card-media:         #123542;
+  --aq-lit-on-primary:         #04242A;
+  --aq-lit-explore-bg:         #071E27;
+}

@@ -44,8 +44,8 @@
 .aq-btn--icon { width: var(--aq-icon-btn); min-height: var(--aq-icon-btn); padding: 0; border-radius: var(--aq-radius-sm); }
 /* LOCAL REDESIGN PHASE 2: دور CTA البرتقالي (Warm Orange) — للفعل الأقوى الوحيد في الشاشة فقط، لا للأزرار العادية.
    نص أبيض غامق (3.2:1) → يُستخدم بحجم الزر القياسي 13.5–14px bold كأيقونة/عنوان قصير؛ للنص الصغير الطويل استخدم --aq-color-on-accent-strong */
-.aq-btn--cta { background: var(--aq-color-accent); color: var(--aq-color-on-accent); border-color: var(--aq-color-accent); box-shadow: 0 2px 10px rgba(233,104,46,0.24); }
-.aq-btn--cta:hover { background: var(--aq-color-accent-hover); border-color: var(--aq-color-accent-hover); box-shadow: 0 4px 14px rgba(233,104,46,0.30); }
+.aq-btn--cta { background: var(--aq-color-accent); color: var(--aq-color-on-accent); border-color: var(--aq-color-accent); box-shadow: 0 2px 10px rgba(var(--aq-rgb-accent-glow),0.24); }
+.aq-btn--cta:hover { background: var(--aq-color-accent-hover); border-color: var(--aq-color-accent-hover); box-shadow: 0 4px 14px rgba(var(--aq-rgb-accent-glow),0.30); }
 .aq-btn--cta:focus-visible { outline: 2px solid var(--aq-color-accent-text); outline-offset: 2px; }
 .aq-btn--primary { box-shadow: 0 1px 2px rgba(17,29,58,0.10); }
 .aq-btn--primary:hover { box-shadow: 0 3px 10px rgba(17,29,58,0.18); }

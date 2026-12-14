@@ -47,6 +47,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- الثيمات (تفضيل لكل حساب — REPORTS/THEME_SYSTEM_RELEASE_REPORT.md): ثيم الحساب آخر مرة على الجهاز ده بيتطبّق قبل أول رسم
+       (من غير وميض) طالما فيه جلسة محفوظة. المصدر الرسمي = حساب المستخدم على السيرفر (validateSession / verifyUserAccess → theme).
+       مفيش جلسة (شاشة الدخول / بعد الخروج) ⇒ Dark Premium الافتراضي. -->
+  <script>(function () { try { if (localStorage.getItem('aqarSession') && localStorage.getItem('aqTheme') === 'deep-teal') document.documentElement.setAttribute('data-theme', 'deep-teal'); } catch (e) {} })();</script>
   <!-- Phase 2A — Design System layers (tokens → foundation → shell) -->
   <link rel="stylesheet" href="aqar-tokens.css">
   <link rel="stylesheet" href="aqar-foundation.css">
@@ -2110,7 +2114,7 @@
     #priceStatsModal .ps-media {   /* خلفية زخرفية فقط (city-bg.jpg — أصل الموقع) — لا تمثّل نوع العقار */
       position: relative; aspect-ratio: 16 / 7; max-height: 200px; min-height: 96px; background: var(--aq-color-primary-deep) url('city-bg.jpg') center / cover no-repeat; color: var(--aq-color-on-primary);
     }   /* الارتفاع بيتبع العرض لحدّ 200px — الكارت العريض (نوع واحد = 100%) ما يبقاش شريط ضخم */
-    #priceStatsModal .ps-media::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,13,15,0.45) 0%, rgba(13,13,15,0.32) 55%, rgba(13,13,15,0.62) 100%); }   /* تدرّج فحمي بشفافية — نفس درجة الخلفية (كان أخضر #004C43 قبل ثيم Dark Premium) */
+    #priceStatsModal .ps-media::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(var(--aq-rgb-ink),0.45) 0%, rgba(var(--aq-rgb-ink),0.32) 55%, rgba(var(--aq-rgb-ink),0.62) 100%); }   /* تدرّج فحمي بشفافية — نفس درجة الخلفية (كان أخضر #004C43 قبل ثيم Dark Premium) */
     #priceStatsModal .ps-card:nth-child(3n+2) .ps-media { background-position: center top; }
     #priceStatsModal .ps-card:nth-child(3n) .ps-media { background-position: center bottom; }
     #priceStatsModal .ps-media-text { position: absolute; inset: auto 0 0 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
@@ -4074,8 +4078,8 @@
     body.app-view-search .aq-hero-media img { object-position: 42% 55%; transform: scale(1.02); }
     body.app-view-search .aq-hero-media::after {
       background:
-        linear-gradient(270deg, rgba(13,13,15,0.86) 0%, rgba(13,13,15,0.62) 34%, rgba(13,13,15,0.18) 62%, rgba(13,13,15,0.06) 100%),
-        linear-gradient(180deg, rgba(13,13,15,0.35) 0%, rgba(13,13,15,0) 30%, rgba(13,13,15,0) 70%, rgba(13,13,15,0.55) 100%);
+        linear-gradient(270deg, rgba(var(--aq-rgb-ink),0.86) 0%, rgba(var(--aq-rgb-ink),0.62) 34%, rgba(var(--aq-rgb-ink),0.18) 62%, rgba(var(--aq-rgb-ink),0.06) 100%),
+        linear-gradient(180deg, rgba(var(--aq-rgb-ink),0.35) 0%, rgba(var(--aq-rgb-ink),0) 30%, rgba(var(--aq-rgb-ink),0) 70%, rgba(var(--aq-rgb-ink),0.55) 100%);
     }
     body.app-view-search .aq-hero-copy {
       max-width: 1320px; width: 100%; margin: 0 auto; text-align: right; align-items: flex-start;
@@ -4096,12 +4100,12 @@
       max-width: 1320px; padding: var(--aq-space-4) var(--aq-space-5) var(--aq-space-5);
       background: var(--pa-glass); border: 1px solid var(--pa-glass-line); border-radius: 22px;
       -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
-      box-shadow: 0 30px 80px rgba(13,13,15,0.45), inset 0 1px 0 rgba(255,255,255,0.10);
+      box-shadow: 0 30px 80px rgba(var(--aq-rgb-ink),0.45), inset 0 1px 0 rgba(255,255,255,0.10);
     }
     body.app-view-search .aq-console-modes { background: rgba(255,255,255,0.08); border-color: var(--pa-glass-line); }
     body.app-view-search .aq-console-mode { color: rgba(255,255,255,0.72); }
     body.app-view-search .aq-console-mode:hover { color: #fff; }
-    body.app-view-search .aq-console-mode.is-active { background: var(--aq-color-accent); color: #fff; }
+    body.app-view-search .aq-console-mode.is-active { background: var(--aq-color-accent); color: var(--aq-lit-on-accent-white); }
     body.app-view-search .aq-console .filters-card { background: transparent !important; border: 0 !important; box-shadow: none !important; }
     body.app-view-search .aq-console .filters-card label { color: rgba(255,255,255,0.78); letter-spacing: 0.06em; }
     body.app-view-search .aq-console .toggle-details-btn .label, body.app-view-search .aq-console .toggle-details-btn .chevron { color: #fff; }
@@ -4109,14 +4113,14 @@
     body.app-view-search .aq-console input:not([type="checkbox"]):not([type="radio"]), body.app-view-search .aq-console select {
       background: rgba(255,255,255,0.96); border-color: transparent; color: var(--aq-color-surface);
     }
-    body.app-view-search .aq-console #searchBtn { background: var(--aq-color-accent); color: #fff; font-weight: 800; font-size: 15px; box-shadow: 0 8px 22px rgba(233,104,46,0.38); }
+    body.app-view-search .aq-console #searchBtn { background: var(--aq-color-accent); color: var(--aq-lit-on-accent-white); font-weight: 800; font-size: 15px; box-shadow: 0 8px 22px rgba(var(--aq-rgb-accent-glow),0.38); }
     body.app-view-search .aq-console #searchBtn:hover { background: var(--aq-color-accent-hover); }
     body.app-view-search .aq-console #clearBtn { background: transparent; color: rgba(255,255,255,0.85); border: 1px solid var(--pa-glass-line); }
     body.app-view-search .aq-console .toggle-details-btn { color: rgba(255,255,255,0.85); background: transparent; border-color: var(--pa-glass-line); }
     body.app-view-search .aq-console .ai-search-panel { color: #fff; }
     body.app-view-search .aq-console .ai-search-desc, body.app-view-search .aq-console .ai-search-head { color: rgba(255,255,255,0.8); }
     body.app-view-search .aq-console #nlSearchInput { background: rgba(255,255,255,0.96); border-color: transparent; }
-    body.app-view-search .aq-console #nlSearchBtn { background: var(--aq-color-accent); color: #fff; }
+    body.app-view-search .aq-console #nlSearchBtn { background: var(--aq-color-accent); color: var(--aq-lit-on-accent-white); }
     /* المطوّرون: عنوان editorial يمين + خط برتقالي، بلاطات بلا حدود ثقيلة */
     body.app-view-search .aq-devs { background: transparent; border: 0; box-shadow: none; padding: 0; margin: 0 0 var(--aq-space-12); }
     body.app-view-search .aq-devs-head { text-align: right; margin-bottom: var(--aq-space-6); }
@@ -4135,14 +4139,14 @@
     body.app-view-explore .aq-page-header .aq-page-title { color: #fff; font-size: clamp(30px, 3.2vw, 46px); font-weight: 900; border-inline-start-color: var(--aq-color-accent); }
     body.app-view-explore .aq-page-subtitle, body.app-view-explore .aq-page-crumbs { color: rgba(255,255,255,0.72); }
     body.app-view-explore .aq-hero { margin: -136px auto var(--aq-space-5) !important; position: relative; z-index: 2; max-height: none !important; }
-    body.app-view-explore .aq-console { background: #fff !important; border: 1px solid var(--aq-color-border) !important; border-radius: 20px; padding: var(--aq-space-4) var(--aq-space-5) !important; box-shadow: 0 24px 60px rgba(13,13,15,0.28) !important; }
+    body.app-view-explore .aq-console { background: #fff !important; border: 1px solid var(--aq-color-border) !important; border-radius: 20px; padding: var(--aq-space-4) var(--aq-space-5) !important; box-shadow: 0 24px 60px rgba(var(--aq-rgb-ink),0.28) !important; }
     body.app-view-explore .aq-console .filters-card { background: transparent !important; border: 0 !important; box-shadow: none !important; padding-inline: 0 !important; }
     body.app-view-explore .aq-results-bar { margin-bottom: var(--aq-space-5); }
     body.app-view-explore .aq-results-bar .aq-chip.is-active, body.app-view-explore .aq-results-bar .aq-chip[aria-pressed="true"] { background: var(--aq-color-surface); color: #fff; border-color: var(--aq-color-surface); }
     /* الكارت: صورة أكبر (48%)، سعر ضخم، مواصفات بلا حدود، تفاصيل عند hover */
-    body.aq-search-ui .unit-card { border-radius: 24px; border-color: transparent; box-shadow: 0 2px 6px rgba(13,13,15,0.05), 0 18px 40px rgba(13,13,15,0.10); }
-    body.aq-search-ui .unit-card:hover { border-color: transparent; transform: translateY(-4px); box-shadow: 0 6px 12px rgba(13,13,15,0.06), 0 30px 64px rgba(13,13,15,0.18); }
-    body.aq-search-ui .unit-cover::after { height: 55%; background: linear-gradient(to top, rgba(13,13,15,0.62), rgba(13,13,15,0)); }
+    body.aq-search-ui .unit-card { border-radius: 24px; border-color: transparent; box-shadow: 0 2px 6px rgba(var(--aq-rgb-ink),0.05), 0 18px 40px rgba(var(--aq-rgb-ink),0.10); }
+    body.aq-search-ui .unit-card:hover { border-color: transparent; transform: translateY(-4px); box-shadow: 0 6px 12px rgba(var(--aq-rgb-ink),0.06), 0 30px 64px rgba(var(--aq-rgb-ink),0.18); }
+    body.aq-search-ui .unit-cover::after { height: 55%; background: linear-gradient(to top, rgba(var(--aq-rgb-ink),0.62), rgba(var(--aq-rgb-ink),0)); }
     body.aq-search-ui .unit-card .unit-title { font-size: 19px; }
     body.aq-search-ui .unit-card .unit-title-name { color: var(--aq-color-canvas); font-weight: 900; }
     body.aq-search-ui .spec-chip { background: transparent; border: 0; padding: 2px 0; gap: 6px; }
@@ -4158,12 +4162,12 @@
     body.aq-search-ui .unit-card .per-meter .ico { color: var(--aq-color-accent); }
     body.aq-search-ui .unit-cta { background: transparent; color: var(--aq-color-surface); box-shadow: none; border: 1.5px solid var(--aq-color-surface); border-radius: 999px; }
     body.aq-search-ui .unit-card:hover .unit-cta { background: var(--aq-color-surface); color: #fff; box-shadow: 0 8px 20px rgba(17,29,58,0.28); }
-    body.aq-search-ui .unit-cover-strip .unit-id { background: rgba(13,13,15,0.55); color: #fff; border-color: rgba(255,255,255,0.18); }
-    body.aq-search-ui .unit-cover-strip .status-badge { box-shadow: 0 0 0 3px rgba(184,216,152,0.25); }
+    body.aq-search-ui .unit-cover-strip .unit-id { background: rgba(var(--aq-rgb-ink),0.55); color: #fff; border-color: rgba(255,255,255,0.18); }
+    body.aq-search-ui .unit-cover-strip .status-badge { box-shadow: 0 0 0 3px rgba(var(--aq-rgb-secondary),0.25); }
     body.aq-search-ui .unit-cover-strip .status-badge.محجوز, body.aq-search-ui .unit-cover-strip .status-badge.مباع { box-shadow: var(--shadow-1); }
-    body.aq-search-ui .fav-btn { background: rgba(13,13,15,0.45); border-color: rgba(255,255,255,0.22); color: #fff; }
-    body.aq-search-ui .fav-btn.active { background: var(--aq-color-accent); border-color: var(--aq-color-accent); color: #fff; }
-    body.aq-search-ui .compare-checkbox { background: rgba(13,13,15,0.45); border-color: rgba(255,255,255,0.22); }
+    body.aq-search-ui .fav-btn { background: rgba(var(--aq-rgb-ink),0.45); border-color: rgba(255,255,255,0.22); color: #fff; }
+    body.aq-search-ui .fav-btn.active { background: var(--aq-color-accent); border-color: var(--aq-color-accent); color: var(--aq-lit-on-accent-white); }
+    body.aq-search-ui .compare-checkbox { background: rgba(var(--aq-rgb-ink),0.45); border-color: rgba(255,255,255,0.22); }
     body.aq-search-ui .compare-checkbox input { border-color: rgba(255,255,255,0.7); background: transparent; }
     @media (max-width: 1024px) {
       body.app-view-search .aq-console .filters-card > .grid#aqPrimaryFilters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -4193,17 +4197,17 @@
     .access-gate::before {
       inset: 0; filter: none;
       background:
-        linear-gradient(270deg, rgba(13,13,15,0.88) 0%, rgba(13,13,15,0.70) 38%, rgba(13,13,15,0.30) 70%, rgba(13,13,15,0.18) 100%),
+        linear-gradient(270deg, rgba(var(--aq-rgb-ink),0.88) 0%, rgba(var(--aq-rgb-ink),0.70) 38%, rgba(var(--aq-rgb-ink),0.30) 70%, rgba(var(--aq-rgb-ink),0.18) 100%),
         url('assets/hero-home.png') 40% 55% / cover no-repeat;
     }
-    #sessionRestoreSplash::before { inset: 0; filter: none; background: linear-gradient(180deg, rgba(13,13,15,0.86), rgba(13,13,15,0.72)), url('assets/hero-home.png') 40% 55% / cover no-repeat; }
+    #sessionRestoreSplash::before { inset: 0; filter: none; background: linear-gradient(180deg, rgba(var(--aq-rgb-ink),0.86), rgba(var(--aq-rgb-ink),0.72)), url('assets/hero-home.png') 40% 55% / cover no-repeat; }
     .access-gate-layout { position: relative; z-index: 1; width: 100%; max-width: 1180px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(320px, 420px); gap: clamp(24px, 6vw, 96px); align-items: center; }
     .access-gate-brand { color: #fff; text-align: right; }
     .access-gate-brand .agb-eyebrow { display: inline-flex; align-items: center; gap: 14px; font-size: 13px; letter-spacing: 0.18em; font-weight: 700; color: rgba(255,255,255,0.82); margin-bottom: 22px; }
     .access-gate-brand .agb-eyebrow::before { content: ""; width: 44px; height: 2px; background: var(--aq-color-accent); border-radius: 2px; }
     .access-gate-brand h1 { margin: 0 0 16px; font-size: clamp(34px, 4.2vw, 58px); font-weight: 900; line-height: 1.32; letter-spacing: -0.01em; max-width: 16ch; }
     .access-gate-brand p { margin: 0; font-size: clamp(15px, 1.2vw, 18px); font-weight: 400; line-height: 1.8; color: rgba(255,255,255,0.80); max-width: 48ch; }
-    .access-gate-box { max-width: none; background: #fff !important; border: 0 !important; border-radius: 24px; padding: 40px 34px; box-shadow: 0 30px 80px rgba(13,13,15,0.45) !important; text-align: right; }
+    .access-gate-box { max-width: none; background: #fff !important; border: 0 !important; border-radius: 24px; padding: 40px 34px; box-shadow: 0 30px 80px rgba(var(--aq-rgb-ink),0.45) !important; text-align: right; }
     .access-gate-box .icon { color: var(--aq-color-accent) !important; margin-bottom: 12px; }
     .access-gate-box h2 { font-size: 22px; font-weight: 900; color: var(--aq-color-canvas) !important; }
     .access-gate-box p { text-align: right; }
@@ -4228,7 +4232,7 @@
     body.aq-app-on:not(.app-view-search) .aq-page-subtitle, body.aq-app-on:not(.app-view-search) .aq-page-crumbs, body.aq-app-on:not(.app-view-search) .aq-page-crumb.is-current { color: rgba(255,255,255,0.74); }
     body.aq-app-on:not(.app-view-search) .aq-page-crumb-sep { color: rgba(255,255,255,0.4); }
     /* ---- لوحة التحكم: سايدبار كحلي داكن بمؤشر برتقالي ---- */
-    .dash-sidebar { background: var(--aq-color-canvas); border: 0; border-radius: 20px; padding: 18px 12px; box-shadow: 0 18px 40px rgba(13,13,15,0.22); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .dash-sidebar { background: var(--aq-color-canvas); border: 0; border-radius: 20px; padding: 18px 12px; box-shadow: 0 18px 40px rgba(var(--aq-rgb-ink),0.22); -webkit-backdrop-filter: none; backdrop-filter: none; }
     .dash-brand { color: #fff; border-bottom-color: rgba(255,255,255,0.12); font-weight: 900; }
     .dash-brand span { color: rgba(255,255,255,0.6); }
     .dash-nav-item { color: rgba(255,255,255,0.78); position: relative; border-radius: 12px; }
@@ -4245,7 +4249,7 @@
     .ud-media-status .status-dot { background: currentColor !important; }
     .ud-media-status.محجوز { background: var(--aq-color-warning-bg) !important; color: var(--aq-color-warning) !important; }
     .ud-media-status.مباع { background: var(--aq-color-danger-bg) !important; color: var(--aq-color-danger) !important; }
-    .ud-media-id { background: rgba(13,13,15,0.62) !important; border: 1px solid rgba(255,255,255,0.18); }
+    .ud-media-id { background: rgba(var(--aq-rgb-ink),0.62) !important; border: 1px solid rgba(255,255,255,0.18); }
     .ud-name { font-size: 30px; font-weight: 900; color: var(--aq-color-canvas); letter-spacing: -0.01em; }
     .ud-sec-title { font-weight: 900; color: var(--aq-color-canvas); }
     .ud-sec-title::after { content: ""; flex: 0 0 28px; height: 2px; background: var(--aq-color-accent); border-radius: 2px; margin-inline-start: 4px; }
@@ -4257,7 +4261,7 @@
     .modal-title { border-inline-start: 3px solid var(--aq-color-accent); padding-inline-start: 12px; font-weight: 900; color: var(--aq-color-canvas); }
     .aq-admin-card > h3, .aq-section-block > h2, .aq-devs-title, .ud-top-title { font-weight: 900; }
     /* ---- سعر المتر: بطاقات على الهوية بدل التدرّج الأخضر القديم ---- */
-    #priceStatsModal .ps-media::before { background: linear-gradient(180deg, rgba(13,13,15,0.30) 0%, rgba(13,13,15,0.15) 55%, rgba(13,13,15,0.62) 100%) !important; }
+    #priceStatsModal .ps-media::before { background: linear-gradient(180deg, rgba(var(--aq-rgb-ink),0.30) 0%, rgba(var(--aq-rgb-ink),0.15) 55%, rgba(var(--aq-rgb-ink),0.62) 100%) !important; }
     #priceStatsModal .ps-media { background: var(--aq-color-canvas); }
     #priceStatsModal .ps-price { color: var(--aq-color-canvas); font-weight: 900; }
     #priceStatsModal .ps-group-title .ico { color: var(--aq-color-accent); }
@@ -4289,10 +4293,10 @@
     #scrollTopBtn, .compare-table th, .dash-drawer-toggle, #dashboardView .dash-cta,
     .um-primary, .um-avatar, #umUserBody .um-actions button.primary, #umUserBody .um-inline button,
     .admin-panel .small-btn, .access-gate-box button, #editSaveBtn, .images-choose-btn, #quoteExportBtn, .ai-extract-btn,
-    #pdfContactConfirmBtn, #devProfileExportPdfBtn { color: #111111 !important; }
+    #pdfContactConfirmBtn, #devProfileExportPdfBtn { color: var(--aq-lit-on-primary) !important; }
     /* الـ CTA الأساسي في الشاشات = برتقالي (توقيع المرجع) */
     #searchBtn, #nlSearchBtn, #editSaveBtn, #dashboardView .dash-cta, .access-gate-box button, .unit-cta, #loadMoreBtn {
-      background: var(--aq-color-accent) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 8px 22px rgba(233,104,46,0.30);
+      background: var(--aq-color-accent) !important; color: var(--aq-lit-on-accent-white) !important; border-color: transparent !important; box-shadow: 0 8px 22px rgba(var(--aq-rgb-accent-glow),0.30);
     }
     #searchBtn:hover, #nlSearchBtn:hover, #editSaveBtn:hover, .access-gate-box button:hover, #loadMoreBtn:hover { background: var(--aq-color-accent-hover) !important; }
     .aq-btn--primary { box-shadow: 0 6px 18px rgba(0,0,0,0.35); }   /* الأزرار الأساسية = التوكن الأساسي (أبيض/نص كحلي) — البرتقالي للـ CTA البطل فقط */
@@ -4304,17 +4308,17 @@
     }
     input::placeholder, textarea::placeholder { color: var(--aq-color-text-placeholder) !important; }
     input:focus, select:focus, textarea:focus, .access-gate-box input:focus { border-color: var(--aq-color-accent) !important; background: rgba(255,255,255,0.09) !important; }
-    select option { background: #17171A; color: #F6F5F2; }
+    select option { background: var(--aq-lit-deep); color: var(--aq-lit-option-text); }
     /* الدخول: بطاقة داكنة زجاجية */
-    .access-gate-box { background: rgba(23,23,26,0.86) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--aq-color-border) !important; }
+    .access-gate-box { background: rgba(var(--aq-rgb-deep),0.86) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--aq-color-border) !important; }
     .access-gate-box h2 { color: #fff !important; }
     /* الرئيسية: الهيرو أطول وأغمق أطرافه، الكونسول سطح داكن بحدّ خفيف، الكلمة الملوّنة في العنوان */
     body.app-view-search .aq-hero-media::after {
-      background: linear-gradient(270deg, rgba(13,13,15,0.92) 0%, rgba(13,13,15,0.70) 34%, rgba(13,13,15,0.25) 62%, rgba(13,13,15,0.10) 100%),
-                  linear-gradient(180deg, rgba(13,13,15,0.55) 0%, rgba(13,13,15,0) 30%, rgba(13,13,15,0.10) 70%, rgba(13,13,15,1) 100%);
+      background: linear-gradient(270deg, rgba(var(--aq-rgb-ink),0.92) 0%, rgba(var(--aq-rgb-ink),0.70) 34%, rgba(var(--aq-rgb-ink),0.25) 62%, rgba(var(--aq-rgb-ink),0.10) 100%),
+                  linear-gradient(180deg, rgba(var(--aq-rgb-ink),0.55) 0%, rgba(var(--aq-rgb-ink),0) 30%, rgba(var(--aq-rgb-ink),0.10) 70%, rgba(var(--aq-rgb-ink),1) 100%);
     }
     body.app-view-search .aq-hero-title .aq-hero-accent { font-style: normal; color: var(--aq-color-accent); }
-    body.app-view-search .aq-console { background: rgba(23,23,26,0.78); border-color: var(--aq-color-border-strong); box-shadow: 0 30px 80px rgba(0,0,0,0.5); }
+    body.app-view-search .aq-console { background: rgba(var(--aq-rgb-deep),0.78); border-color: var(--aq-color-border-strong); box-shadow: 0 30px 80px rgba(0,0,0,0.5); }
     body.app-view-search .aq-hero-eyebrow { color: var(--aq-color-accent); }
     body.app-view-search .aq-hero-eyebrow::before { background: var(--aq-color-accent); }
     body.app-view-search .aq-devs-title::after { background: var(--aq-color-accent); }
@@ -4322,7 +4326,7 @@
     .aq-dev-logo { background: var(--aq-color-surface-subtle); color: var(--aq-color-text); }
     .aq-dev-meta { background: var(--aq-color-surface) !important; }
     /* شرائح رأس الصفحة: تدرّج من السطح إلى الكانفس بدل شريحة مصمتة */
-    body.app-view-explore .aq-page-header, body.aq-app-on:not(.app-view-search):not(.app-view-explore) .aq-page-header { background: linear-gradient(180deg, #17171A 0%, #0D0D0F 100%); }
+    body.app-view-explore .aq-page-header, body.aq-app-on:not(.app-view-search):not(.app-view-explore) .aq-page-header { background: linear-gradient(180deg, var(--aq-lit-deep) 0%, var(--aq-lit-canvas) 100%); }
     body.app-view-explore .aq-console { background: var(--aq-color-surface) !important; border-color: var(--aq-color-border) !important; box-shadow: var(--aq-elev-panel) !important; }
     /* الكروت: سطح داكن، سعر برتقالي، حدّ خفيف بدل الظل */
     body.aq-search-ui .unit-card { background: var(--aq-color-surface); border: 1px solid var(--aq-color-border); box-shadow: none; }
@@ -4335,13 +4339,13 @@
     body.aq-search-ui .spec-chip .spec-txt b { color: #fff; }
     body.aq-search-ui .unit-cta { border-color: rgba(255,255,255,0.22); color: #fff; background: transparent !important; box-shadow: none; }
     body.aq-search-ui .unit-card:hover .unit-cta { background: var(--aq-color-accent) !important; border-color: var(--aq-color-accent); }
-    body.aq-search-ui .unit-cover-strip .unit-id { background: rgba(13,13,15,0.72); }
+    body.aq-search-ui .unit-cover-strip .unit-id { background: rgba(var(--aq-rgb-ink),0.72); }
     body.aq-search-ui .unit-cover-empty { background: var(--aq-color-surface-subtle); }
     body.aq-search-ui .unit-card-footer { border-top-color: var(--aq-color-border-subtle); }
     body.aq-search-ui .compare-checkbox input:checked { background-color: var(--aq-color-accent); border-color: var(--aq-color-accent); }
-    body.aq-search-ui .skeleton-card .skel { background: linear-gradient(90deg, #1F1F23 25%, #2A2A30 37%, #1F1F23 63%); }
-    .aq-chip.is-active, .aq-chip[aria-pressed="true"] { background: var(--aq-color-accent) !important; border-color: var(--aq-color-accent) !important; color: #fff !important; }
-    .aq-console-mode.is-active { background: var(--aq-color-accent); color: #fff; }
+    body.aq-search-ui .skeleton-card .skel { background: linear-gradient(90deg, var(--aq-lit-surface-1) 25%, var(--aq-lit-surface-4) 37%, var(--aq-lit-surface-1) 63%); }
+    .aq-chip.is-active, .aq-chip[aria-pressed="true"] { background: var(--aq-color-accent) !important; border-color: var(--aq-color-accent) !important; color: var(--aq-lit-on-accent-white) !important; }
+    .aq-console-mode.is-active { background: var(--aq-color-accent); color: var(--aq-lit-on-accent-white); }
     /* التفاصيل / المودالات / التوست */
     .modal-box, .unit-card-overlay-box, .aq-modal { background: var(--aq-color-surface); border-color: var(--aq-color-border); }
     .modal-title, .ud-name, .ud-sec-title, .ud-top-title { color: #fff; }
@@ -4352,13 +4356,13 @@
     .ud-actions .icon-action-btn .ico { color: #fff !important; }
     .ud-actions .icon-action-btn.ud-act-primary { background: var(--aq-color-accent) !important; border-color: var(--aq-color-accent) !important; }
     .toast { background: var(--aq-color-surface); color: var(--aq-color-text); border-color: var(--aq-color-border-strong); }
-    .ud-price-hero { background: linear-gradient(135deg, #26262B, #17171A) !important; border: 1px solid var(--aq-color-border-strong) !important; box-shadow: none !important; }
+    .ud-price-hero { background: linear-gradient(135deg, var(--aq-lit-surface-3), var(--aq-lit-deep)) !important; border: 1px solid var(--aq-color-border-strong) !important; box-shadow: none !important; }
     .ud-price-value { color: var(--aq-color-accent) !important; }
     .ud-price-total > .ico { color: var(--aq-color-accent) !important; }
     .aq-header #appNav .app-nav-btn.is-active { background: rgba(255,255,255,0.10); color: #fff; }
     /* لوحة التحكم على الداكن */
     .dash-sidebar { background: var(--aq-color-surface); box-shadow: none; border: 1px solid var(--aq-color-border); }
-    .dash-nav-item.is-active { background: rgba(233,104,46,0.16); color: #fff; }
+    .dash-nav-item.is-active { background: rgba(var(--aq-rgb-accent-glow),0.16); color: #fff; }
     .dash-nav-item.is-active::before { background: var(--aq-color-accent); }
     .dash-nav-item.is-active svg { color: var(--aq-color-accent); }
     .aq-table th { background: var(--aq-color-surface-subtle); color: var(--aq-color-text); border-bottom-color: var(--aq-color-border); }
@@ -4373,7 +4377,7 @@
         display: flex !important; flex-direction: row; align-items: stretch; gap: 2px;
         top: auto; bottom: 10px; inset-inline: 10px; max-height: none; overflow-x: auto; overflow-y: hidden;
         padding: 6px; border-radius: 22px; border: 1px solid var(--aq-color-border-strong);
-        background: rgba(23,23,26,0.94); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+        background: rgba(var(--aq-rgb-deep),0.94); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
         box-shadow: 0 16px 40px rgba(0,0,0,0.6); scrollbar-width: none; direction: rtl;
       }
       .aq-header #appNav::-webkit-scrollbar { display: none; }
@@ -4382,7 +4386,7 @@
         padding: 8px 6px; border-radius: 16px; font-size: 10.5px; font-weight: 700; text-align: center; color: rgba(255,255,255,0.72);
       }
       .aq-header #appNav .app-nav-btn svg { width: 20px; height: 20px; }
-      .aq-header #appNav .app-nav-btn.is-active { background: var(--aq-color-accent); color: #fff; border-color: transparent; }
+      .aq-header #appNav .app-nav-btn.is-active { background: var(--aq-color-accent); color: var(--aq-lit-on-accent-white); border-color: transparent; }
       .aq-header #appNav .app-nav-btn.is-active::after { display: none; }
       body.aq-app-on #mainContainer { padding-bottom: 96px; }
       .toast-container { bottom: 92px; }
@@ -4398,19 +4402,19 @@
     }
     html, body { background: var(--aq-color-canvas); }
     .aq-phone-cta, #searchBtn, #nlSearchBtn, #editSaveBtn, #dashboardView .dash-cta, .access-gate-box button, #loadMoreBtn, .aq-notif-badge { color: var(--aq-color-on-accent) !important; }
-    .aq-header .aq-notif-badge { color: #1A1200; }
-    body.app-view-search .aq-console-mode.is-active, .aq-console-mode.is-active, .aq-chip.is-active, .aq-chip[aria-pressed="true"], .dash-nav-item.is-active { color: #1A1200 !important; }
+    .aq-header .aq-notif-badge { color: var(--aq-lit-on-accent); }
+    body.app-view-search .aq-console-mode.is-active, .aq-console-mode.is-active, .aq-chip.is-active, .aq-chip[aria-pressed="true"], .dash-nav-item.is-active { color: var(--aq-lit-on-accent) !important; }
     .dash-nav-item.is-active { background: var(--aq-color-accent) !important; }
-    .dash-nav-item.is-active svg { color: #1A1200 !important; }
+    .dash-nav-item.is-active svg { color: var(--aq-lit-on-accent) !important; }
     .aq-header #appNav .app-nav-btn.is-active::after { background: var(--aq-color-accent); }
     /* ---- الرئيسية: الهيرو بالصورة والعنوان فوقها + كبسولة "عروض مميزة" بنقطة عنبرية ---- */
     body.app-view-search .aq-hero { min-height: min(72vh, 700px); padding-top: clamp(64px, 8vw, 110px); }
     body.app-view-search .aq-hero-media { inset: 0 0 var(--aq-hero-overlap) 0; }
     body.app-view-search .aq-hero-media::after {
-      background: linear-gradient(180deg, rgba(13,13,15,0.55) 0%, rgba(13,13,15,0.15) 35%, rgba(13,13,15,0.35) 65%, rgba(13,13,15,1) 100%),
-                  linear-gradient(270deg, rgba(13,13,15,0.65) 0%, rgba(13,13,15,0.25) 45%, rgba(13,13,15,0) 100%);
+      background: linear-gradient(180deg, rgba(var(--aq-rgb-ink),0.55) 0%, rgba(var(--aq-rgb-ink),0.15) 35%, rgba(var(--aq-rgb-ink),0.35) 65%, rgba(var(--aq-rgb-ink),1) 100%),
+                  linear-gradient(270deg, rgba(var(--aq-rgb-ink),0.65) 0%, rgba(var(--aq-rgb-ink),0.25) 45%, rgba(var(--aq-rgb-ink),0) 100%);
     }
-    body.app-view-search .aq-hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(23,23,26,0.72); border: 1px solid rgba(255,255,255,0.12); color: var(--aq-color-accent); font-size: 12.5px; letter-spacing: 0.02em; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    body.app-view-search .aq-hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(var(--aq-rgb-deep),0.72); border: 1px solid rgba(255,255,255,0.12); color: var(--aq-color-accent); font-size: 12.5px; letter-spacing: 0.02em; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
     body.app-view-search .aq-hero-eyebrow::before { width: 8px; height: 8px; border-radius: 50%; background: var(--aq-color-accent); }
     body.app-view-search .aq-hero-title { font-size: clamp(36px, 4.6vw, 66px); line-height: 1.28; }
     body.app-view-search .aq-hero-title .aq-hero-accent { color: var(--aq-color-accent); }
@@ -4426,13 +4430,13 @@
     body.app-view-search .aq-hero-sub { margin: 0; }
     body.app-view-search .aq-console {
       display: block; width: 100%; max-width: 960px; margin-inline: auto;
-      background: rgba(23,23,26,0.94); border: 1px solid var(--aq-color-border-strong); border-radius: 20px;
+      background: rgba(var(--aq-rgb-deep),0.94); border: 1px solid var(--aq-color-border-strong); border-radius: 20px;
       padding: var(--aq-space-5) var(--aq-space-6) var(--aq-space-6); box-shadow: 0 30px 80px rgba(0,0,0,0.55);
       -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     }
     body.app-view-search .aq-console-modes { order: 0; margin: 0 0 var(--aq-space-3); padding: 4px; gap: 4px; background: rgba(255,255,255,0.06); border: 1px solid var(--aq-color-border); border-radius: 999px; }
     body.app-view-search .aq-console-mode { padding: 8px 18px; border-radius: 999px; border-bottom: 0; color: var(--aq-color-text-muted) !important; font-size: var(--aq-fs-small); }
-    body.app-view-search .aq-console-mode.is-active { background: var(--aq-color-accent) !important; color: #1A1200 !important; }
+    body.app-view-search .aq-console-mode.is-active { background: var(--aq-color-accent) !important; color: var(--aq-lit-on-accent) !important; }
     body.app-view-search .aq-console .filters-card { display: grid !important; grid-template-columns: 1fr; grid-template-areas: "fields" "adv" "advblk" "actions"; gap: var(--aq-space-3); background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
     body.app-view-search .aq-console .filters-card > .grid#aqPrimaryFilters { grid-area: fields; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
     body.app-view-search #aqPrimaryFilters > * { display: block !important; }
@@ -4461,7 +4465,7 @@
     /* ---- كارت الوحدة الأفقي (3C كما هو) بألوان الثيم الداكن: سطح داكن مرتفع، حدّ خفيف، نص أبيض، أكسنت عنبري للسعر/الأيقونات ---- */
     body.aq-search-ui .unit-card { background: var(--aq-color-surface); border: 1px solid var(--aq-color-border); box-shadow: 0 2px 6px rgba(0,0,0,0.25), 0 18px 40px rgba(0,0,0,0.35); }
     body.aq-search-ui .unit-card:hover { border-color: rgba(255,255,255,0.20); box-shadow: 0 6px 12px rgba(0,0,0,0.3), 0 28px 60px rgba(0,0,0,0.45); }
-    body.aq-search-ui .unit-cover::after { background: linear-gradient(to top, rgba(13,13,15,0.72), rgba(13,13,15,0)); }
+    body.aq-search-ui .unit-cover::after { background: linear-gradient(to top, rgba(var(--aq-rgb-ink),0.72), rgba(var(--aq-rgb-ink),0)); }
     body.aq-search-ui .unit-cover-empty { background: var(--aq-color-surface-subtle); color: var(--aq-color-text-muted); }
     body.aq-search-ui .unit-card .unit-title-name { color: #fff; }
     body.aq-search-ui .unit-card .unit-title-type, body.aq-search-ui .unit-card .unit-loc { color: var(--aq-color-text-muted); }
@@ -4492,18 +4496,18 @@
     body.aq-search-ui .unit-dev-row .dev-name { color: var(--aq-color-text); }
     body.aq-search-ui .unit-dev-row .ico { color: var(--aq-color-text-muted); }
     body.aq-search-ui .unit-cta { background: transparent !important; color: #fff; border: 1.5px solid rgba(255,255,255,0.32); box-shadow: none; }
-    body.aq-search-ui .unit-card:hover .unit-cta { background: var(--aq-color-accent) !important; border-color: var(--aq-color-accent); color: #1A1200; }
-    body.aq-search-ui .unit-cover-strip .unit-id { background: rgba(13,13,15,0.72); color: #fff; border-color: rgba(255,255,255,0.18); }
+    body.aq-search-ui .unit-card:hover .unit-cta { background: var(--aq-color-accent) !important; border-color: var(--aq-color-accent); color: var(--aq-lit-on-accent); }
+    body.aq-search-ui .unit-cover-strip .unit-id { background: rgba(var(--aq-rgb-ink),0.72); color: #fff; border-color: rgba(255,255,255,0.18); }
     body.aq-search-ui .unit-cover-strip .status-badge { box-shadow: none; }
-    body.aq-search-ui .fav-btn { background: rgba(13,13,15,0.55); border-color: rgba(255,255,255,0.22); color: #fff; }
-    body.aq-search-ui .fav-btn.active { background: var(--aq-color-accent); border-color: var(--aq-color-accent); color: #1A1200; }
-    body.aq-search-ui .compare-checkbox { background: rgba(13,13,15,0.55); border-color: rgba(255,255,255,0.22); }
+    body.aq-search-ui .fav-btn { background: rgba(var(--aq-rgb-ink),0.55); border-color: rgba(255,255,255,0.22); color: #fff; }
+    body.aq-search-ui .fav-btn.active { background: var(--aq-color-accent); border-color: var(--aq-color-accent); color: var(--aq-lit-on-accent); }
+    body.aq-search-ui .compare-checkbox { background: rgba(var(--aq-rgb-ink),0.55); border-color: rgba(255,255,255,0.22); }
     body.aq-search-ui .compare-checkbox input { border-color: rgba(255,255,255,0.7); background: transparent; }
     body.aq-search-ui .compare-checkbox input:checked { background-color: var(--aq-color-accent); border-color: var(--aq-color-accent); }
-    body.aq-search-ui .skeleton-card .skel { background: linear-gradient(90deg, #1F1F23 25%, #2A2A30 37%, #1F1F23 63%); }
+    body.aq-search-ui .skeleton-card .skel { background: linear-gradient(90deg, var(--aq-lit-surface-1) 25%, var(--aq-lit-surface-4) 37%, var(--aq-lit-surface-1) 63%); }
     /* رقائق شريط النتائج وقائمة الترتيب على الداكن */
     body.app-view-explore .aq-results-bar .aq-chip { background: var(--aq-color-surface); border-color: var(--aq-color-border-strong); color: var(--aq-color-text); }
-    body.app-view-explore .aq-results-bar .aq-chip.is-active, body.app-view-explore .aq-results-bar .aq-chip[aria-pressed="true"] { background: var(--aq-color-accent) !important; border-color: var(--aq-color-accent) !important; color: #1A1200 !important; }
+    body.app-view-explore .aq-results-bar .aq-chip.is-active, body.app-view-explore .aq-results-bar .aq-chip[aria-pressed="true"] { background: var(--aq-color-accent) !important; border-color: var(--aq-color-accent) !important; color: var(--aq-lit-on-accent) !important; }
     body.app-view-explore .aq-results-bar .aq-sort-field select { background: var(--aq-color-surface); color: var(--aq-color-text); border: 1px solid var(--aq-color-border-strong); border-radius: 999px; height: 40px; padding: 0 12px; }
     body.app-view-explore .aq-console { background: var(--aq-color-surface) !important; border: 1px solid var(--aq-color-border) !important; box-shadow: var(--aq-elev-panel) !important; }
     body.app-view-explore .aq-console .filters-card { background: transparent !important; }
@@ -4540,29 +4544,29 @@
     /* ---- سطح منطقة المحتوى في استكشف وحدها: الكانفس يبقى أعمق والمحتوى يجلس على سطح أخف جدًا.
        #mainContainer حاوية مشتركة مع كل الواجهات (لوحة التحكم والمودالات بداخلها) لذلك القاعدة
        مقيّدة بـ body.app-view-explore. بلا حدّ وبلا ظلّ وبلا زوايا — لئلّا تُقرأ كلوحة مستقلة. */
-    body.app-view-explore #mainContainer { background: #101012; }
+    body.app-view-explore #mainContainer { background: var(--aq-lit-explore-bg); }
 
     /* ---- استكشف (طلب المالك): كروت منفصلة عن الخلفية بحدود ظاهرة — سطح أفتح درجة + حدّ 14% + إضاءة علوية + ظل أوضح + فراغ أكبر ---- */
     body.aq-search-ui .results-grid { gap: 20px; }
     body.aq-search-ui .unit-card {
-      background: #1B1B20; border: 1px solid rgba(255,255,255,0.14);
+      background: var(--aq-lit-panel); border: 1px solid rgba(255,255,255,0.14);
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 1px 2px rgba(0,0,0,0.5), 0 14px 34px rgba(0,0,0,0.5);
     }
     body.aq-search-ui .unit-card:hover { border-color: rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 4px rgba(0,0,0,0.5), 0 24px 56px rgba(0,0,0,0.6); }
-    body.aq-search-ui .unit-media { background: #232328; }
-    body.aq-search-ui .unit-cover-empty { background: #232328; }
+    body.aq-search-ui .unit-media { background: var(--aq-lit-surface-2); }
+    body.aq-search-ui .unit-cover-empty { background: var(--aq-lit-surface-2); }
     body.aq-search-ui .spec-chip { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); }
     body.aq-search-ui .unit-card-footer { border-top-color: rgba(255,255,255,0.10); }
 
     /* ---- صندوق البحث (استكشف + الرئيسية) بنفس وصفة الكروت: سطح أفتح درجة + حدّ 14% + إضاءة علوية + ظل أوضح ---- */
     body.app-view-explore .aq-console {
-      background: #1B1B20 !important; border: 1px solid rgba(255,255,255,0.14) !important; border-radius: 20px;
+      background: var(--aq-lit-panel) !important; border: 1px solid rgba(255,255,255,0.14) !important; border-radius: 20px;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 1px 2px rgba(0,0,0,0.5), 0 14px 34px rgba(0,0,0,0.5) !important;
     }
     body.app-view-explore .aq-console .filters-card { background: transparent !important; border: 0 !important; }
     body.app-view-explore .aq-hero { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; overflow: visible !important; }   /* الإطار الخارجي القديم حول الصندوق */
     body.app-view-search .aq-console {
-      background: #1B1B20; border: 1px solid rgba(255,255,255,0.14);
+      background: var(--aq-lit-panel); border: 1px solid rgba(255,255,255,0.14);
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 1px 2px rgba(0,0,0,0.5), 0 24px 60px rgba(0,0,0,0.6);
       -webkit-backdrop-filter: none; backdrop-filter: none;
     }
@@ -4572,33 +4576,33 @@
 
     /* ---- نافذة تفاصيل الوحدة على الثيم الداكن (طلب المالك): إطار مرفوع، رؤوس أقسام أهدأ، بلاطات أوضح، سعر بارز، شارة الحالة مقروءة ---- */
     #unitCardOverlay .unit-details-box, .unit-card-overlay-box.unit-details-box {
-      background: #17171C !important; border: 1px solid rgba(255,255,255,0.12) !important; border-radius: 22px;
+      background: var(--aq-lit-ud-box) !important; border: 1px solid rgba(255,255,255,0.12) !important; border-radius: 22px;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 2px 8px rgba(0,0,0,0.6), 0 30px 80px rgba(0,0,0,0.78) !important;
     }
     /* فصل النافذة عن الخلفية: نُعمّق التعتيم خلفها بدل تفتيح جسمها (جسم النافذة يبقى #17171C كما هو).
        مقيّد بنافذة تفاصيل الوحدة وحدها — باقي النوافذ بتعتيمها الحالي. */
     #unitCardOverlay.unit-card-overlay { background: rgba(0,0,0,0.86); }
     .ud-top { border-bottom: 1px solid rgba(255,255,255,0.10) !important; }
-    .ud-sec { background: #232329 !important; border: 1px solid rgba(255,255,255,0.08) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.03); }
+    .ud-sec { background: var(--aq-lit-ud-sec) !important; border: 1px solid rgba(255,255,255,0.08) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.03); }
     .ud-sec-title { background: transparent !important; border: 0 !important; border-bottom: 1px solid rgba(255,255,255,0.07) !important; color: #fff; }
-    .ud-tile { background: #2F2F37 !important; border: 1px solid rgba(255,255,255,0.06) !important; }
+    .ud-tile { background: var(--aq-lit-ud-tile) !important; border: 1px solid rgba(255,255,255,0.06) !important; }
     .ud-tile-label { color: var(--aq-color-text-muted) !important; }
     .ud-tile-value { color: #fff !important; }
     .ud-price-hero { background: var(--aq-color-surface-hover) !important; border: 1px solid rgba(255,255,255,0.08) !important; border-inline-start: 3px solid var(--aq-color-accent) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.04) !important; }
     .ud-price-label { color: var(--aq-color-text-muted) !important; }
     .ud-price-value { color: var(--aq-color-accent) !important; }
-    .ud-media { background: #232328 !important; border: 1px solid rgba(255,255,255,0.10); }
-    .ud-media-status { background: rgba(13,13,15,0.72) !important; color: var(--aq-color-secondary) !important; border: 1px solid rgba(184,216,152,0.55) !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    .ud-media { background: var(--aq-lit-surface-2) !important; border: 1px solid rgba(255,255,255,0.10); }
+    .ud-media-status { background: rgba(var(--aq-rgb-ink),0.72) !important; color: var(--aq-color-secondary) !important; border: 1px solid rgba(var(--aq-rgb-secondary),0.55) !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
     .ud-media-status .status-dot { background: currentColor !important; }
     .ud-media-status.محجوز { color: #F5C965 !important; border-color: rgba(245,201,101,0.55) !important; }
     .ud-media-status.مباع { color: #F5A19A !important; border-color: rgba(245,161,154,0.55) !important; }
-    .ud-media-id { background: rgba(13,13,15,0.72) !important; border: 1px solid rgba(255,255,255,0.18); }
+    .ud-media-id { background: rgba(var(--aq-rgb-ink),0.72) !important; border: 1px solid rgba(255,255,255,0.18); }
     .ud-actions .icon-action-btn { background: rgba(255,255,255,0.06) !important; border: 1px solid rgba(255,255,255,0.16) !important; color: #fff !important; }
     .ud-actions .icon-action-btn:hover { background: rgba(255,255,255,0.10) !important; border-color: rgba(255,255,255,0.28) !important; }
-    .ud-actions .icon-action-btn.ud-act-primary { background: var(--aq-color-accent) !important; border-color: var(--aq-color-accent) !important; color: #1A1200 !important; }
-    .ud-actions .icon-action-btn.ud-act-primary .ico { color: #1A1200 !important; }
+    .ud-actions .icon-action-btn.ud-act-primary { background: var(--aq-color-accent) !important; border-color: var(--aq-color-accent) !important; color: var(--aq-lit-on-accent) !important; }
+    .ud-actions .icon-action-btn.ud-act-primary .ico { color: var(--aq-lit-on-accent) !important; }
     .ud-actions .icon-action-btn.ud-act-primary:hover { background: var(--aq-color-accent-hover) !important; }
-    .ud-status-row .status-badge { background: rgba(184,216,152,0.14); color: var(--aq-color-secondary); border-color: rgba(184,216,152,0.45); }
+    .ud-status-row .status-badge { background: rgba(var(--aq-rgb-secondary),0.14); color: var(--aq-color-secondary); border-color: rgba(var(--aq-rgb-secondary),0.45); }
     .status-select, .ud-status-select { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.16) !important; color: #fff !important; }
     .unit-details-box .unit-card-overlay-close { background: rgba(255,255,255,0.06) !important; border: 1px solid rgba(255,255,255,0.16) !important; color: #fff !important; }
     .unit-details-box .unit-card-overlay-close:hover { background: rgba(255,255,255,0.12) !important; border-color: rgba(255,255,255,0.3) !important; }
@@ -4612,7 +4616,7 @@
     body.app-view-meter .aq-page-subtitle { margin: 0; white-space: nowrap; }
     body.app-view-meter .aq-page-crumbs { display: none; }
     body.app-view-meter #priceStatsModal .modal-box {
-      background: #1B1B20 !important; border: 1px solid rgba(255,255,255,0.14) !important; border-radius: 20px;
+      background: var(--aq-lit-panel) !important; border: 1px solid rgba(255,255,255,0.14) !important; border-radius: 20px;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 1px 2px rgba(0,0,0,0.5), 0 14px 34px rgba(0,0,0,0.5) !important;
     }
     #priceStatsModal .ps-search-wrap .price-stats-search { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.14) !important; color: #fff !important; }
@@ -4622,20 +4626,20 @@
     #priceStatsModal .ps-group-head { border-bottom: 1px solid rgba(255,255,255,0.10) !important; }
     #priceStatsModal .ps-group-title { color: #fff; }
     #priceStatsModal .ps-group-title .ico { color: var(--aq-color-accent) !important; }
-    #priceStatsModal .ps-card { background: #1F1F23 !important; border: 1px solid rgba(255,255,255,0.14) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 10px 26px rgba(0,0,0,0.45) !important; }
+    #priceStatsModal .ps-card { background: var(--aq-lit-surface-1) !important; border: 1px solid rgba(255,255,255,0.14) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 10px 26px rgba(0,0,0,0.45) !important; }
     @media (hover: hover) { #priceStatsModal .ps-card:hover { border-color: rgba(255,255,255,0.26) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 18px 44px rgba(0,0,0,0.55) !important; } }
     /* الصورة الزخرفية: صورة الهيرو النهائية بتدرّج داكن (لا الأخضر القديم ولا الأسود المصمت)، وارتفاع أقل */
-    #priceStatsModal .ps-media { background: #232328 url('assets/hero-home.png') center 55% / cover no-repeat !important; aspect-ratio: 16 / 5; max-height: 150px; color: #fff !important; }
-    #priceStatsModal .ps-media::before { background: linear-gradient(180deg, rgba(13,13,15,0.25) 0%, rgba(13,13,15,0.35) 50%, rgba(13,13,15,0.85) 100%) !important; }
+    #priceStatsModal .ps-media { background: var(--aq-lit-surface-2) url('assets/hero-home.png') center 55% / cover no-repeat !important; aspect-ratio: 16 / 5; max-height: 150px; color: #fff !important; }
+    #priceStatsModal .ps-media::before { background: linear-gradient(180deg, rgba(var(--aq-rgb-ink),0.25) 0%, rgba(var(--aq-rgb-ink),0.35) 50%, rgba(var(--aq-rgb-ink),0.85) 100%) !important; }
     #priceStatsModal .ps-area { color: #fff !important; text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
-    #priceStatsModal .ps-count { background: rgba(13,13,15,0.72) !important; color: #fff !important; border: 1px solid rgba(255,255,255,0.18); }
+    #priceStatsModal .ps-count { background: rgba(var(--aq-rgb-ink),0.72) !important; color: #fff !important; border: 1px solid rgba(255,255,255,0.18); }
     #priceStatsModal .ps-price { color: var(--aq-color-accent) !important; }
     #priceStatsModal .ps-price small { color: var(--aq-color-text-muted) !important; }
     #priceStatsModal .ps-counts b { color: #fff !important; }
     #priceStatsModal .ps-counts .is-calc { color: var(--aq-color-secondary) !important; }
-    #priceStatsModal .ps-icon { background: rgba(242,169,59,0.14) !important; color: var(--aq-color-accent) !important; }
+    #priceStatsModal .ps-icon { background: rgba(var(--aq-rgb-accent),0.14) !important; color: var(--aq-color-accent) !important; }
     #priceStatsModal .ps-view, #priceStatsModal .ps-card button { background: rgba(255,255,255,0.06) !important; color: #fff !important; border: 1px solid rgba(255,255,255,0.18) !important; border-radius: 12px; }
-    #priceStatsModal .ps-view:hover, #priceStatsModal .ps-card button:hover { background: var(--aq-color-accent) !important; border-color: var(--aq-color-accent) !important; color: #1A1200 !important; }
+    #priceStatsModal .ps-view:hover, #priceStatsModal .ps-card button:hover { background: var(--aq-color-accent) !important; border-color: var(--aq-color-accent) !important; color: var(--aq-lit-on-accent) !important; }
     #priceStatsModal .ps-empty { color: var(--aq-color-text-muted); }
 
     /* ---- باقي الصفحات على الثيم الداكن (طلب المالك): رأس صفحة موحّد مضغوط، لوحات مرفوعة، شارات/أزرار مقروءة ---- */
@@ -4648,37 +4652,37 @@
     @media (max-width: 900px) { body.aq-app-on:not(.app-view-search) .aq-page-header-main { flex-wrap: wrap; gap: 4px 12px; } body.aq-app-on:not(.app-view-search) .aq-page-subtitle { white-space: normal; } }
     /* اللوحات والمودالات: نفس وصفة "اللوح المرفوع" */
     .modal-box, .aq-admin-card, #dashPanel-profile .prof-hero, .aq-dev-card, .aq-kpi, .aq-card, .dash-sidebar {
-      background: #1B1B20 !important; border: 1px solid rgba(255,255,255,0.14) !important;
+      background: var(--aq-lit-panel) !important; border: 1px solid rgba(255,255,255,0.14) !important;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 1px 2px rgba(0,0,0,0.5), 0 14px 34px rgba(0,0,0,0.5) !important;
     }
     .modal-box { border-radius: 22px; }
-    .aq-admin-card .aq-admin-card, .aq-admin-card .aq-form-assist, #devFormModal .aq-admin-card, #projFormModal .aq-admin-card { background: #1F1F23 !important; box-shadow: none !important; border-color: rgba(255,255,255,0.10) !important; }
+    .aq-admin-card .aq-admin-card, .aq-admin-card .aq-form-assist, #devFormModal .aq-admin-card, #projFormModal .aq-admin-card { background: var(--aq-lit-surface-1) !important; box-shadow: none !important; border-color: rgba(255,255,255,0.10) !important; }
     .aq-dev-card:hover { border-color: rgba(255,255,255,0.26) !important; }
     /* لوحة التحكم: العنصر النشط في التنقّل الفرعي عنبري، بطاقة "المتصلون الآن" داكنة */
-    .dash-nav-item.is-active, .aq-subnav-item.is-active { background: var(--aq-color-accent) !important; color: #1A1200 !important; border-color: var(--aq-color-accent) !important; }
-    .dash-nav-item.is-active svg, .aq-subnav-item.is-active svg { color: #1A1200 !important; }
-    #dashboardView .dash-live-card { background: #1F1F23 !important; border: 1px solid rgba(255,255,255,0.14) !important; }
+    .dash-nav-item.is-active, .aq-subnav-item.is-active { background: var(--aq-color-accent) !important; color: var(--aq-lit-on-accent) !important; border-color: var(--aq-color-accent) !important; }
+    .dash-nav-item.is-active svg, .aq-subnav-item.is-active svg { color: var(--aq-lit-on-accent) !important; }
+    #dashboardView .dash-live-card { background: var(--aq-lit-surface-1) !important; border: 1px solid rgba(255,255,255,0.14) !important; }
     #dashboardView .dash-live-card, #dashboardView .dash-live-card * { color: #fff !important; }
     #dashboardView .dash-live-card .live-dot, #dashboardView .dash-live-card .is-online { color: var(--aq-color-secondary) !important; }
     /* شارات الأدوار */
-    .aq-badge--role, .um-role, .um-role-badge, .um-badge.role-OWNER, .dash-role-badge { background: rgba(242,169,59,0.14) !important; color: var(--aq-color-accent) !important; border: 1px solid rgba(242,169,59,0.40) !important; }
+    .aq-badge--role, .um-role, .um-role-badge, .um-badge.role-OWNER, .dash-role-badge { background: rgba(var(--aq-rgb-accent),0.14) !important; color: var(--aq-color-accent) !important; border: 1px solid rgba(var(--aq-rgb-accent),0.40) !important; }
     .um-badge.role-MANAGER { background: rgba(143,184,232,0.14) !important; color: #8FB8E8 !important; border: 1px solid rgba(143,184,232,0.4) !important; }
-    .um-badge.role-SALES { background: rgba(184,216,152,0.14) !important; color: #B8D898 !important; border: 1px solid rgba(184,216,152,0.4) !important; }
+    .um-badge.role-SALES { background: rgba(var(--aq-rgb-secondary),0.14) !important; color: var(--aq-lit-role-sales) !important; border: 1px solid rgba(var(--aq-rgb-secondary),0.4) !important; }
     .um-badge.role-DATA_ENTRY { background: rgba(196,160,240,0.14) !important; color: #C4A0F0 !important; border: 1px solid rgba(196,160,240,0.4) !important; }
     .um-badge.status-active, .um-badge.is-active { background: rgba(143,217,168,0.14) !important; color: #8FD9A8 !important; border: 1px solid rgba(143,217,168,0.4) !important; }
     /* الحقول (بما فيها حقول datalist) والأزرار الثانوية داخل المودالات */
     input[list], input[type="search"], .aq-list-search input { background: rgba(255,255,255,0.06) !important; color: #fff !important; border-color: rgba(255,255,255,0.14) !important; }
     .um-chips button, .aq-chip-tag, .arc-chip { background: rgba(255,255,255,0.06); color: var(--aq-color-text); border: 1px solid rgba(255,255,255,0.14); }
-    .um-chips button.active { background: var(--aq-color-accent) !important; color: #1A1200 !important; border-color: var(--aq-color-accent) !important; }
+    .um-chips button.active { background: var(--aq-color-accent) !important; color: var(--aq-lit-on-accent) !important; border-color: var(--aq-color-accent) !important; }
     /* واتساب: أخضر دلالي صلب بنص أبيض (بدل الفاتح غير المقروء) */
     .whatsapp-btn, .aq-btn--success { background: #1F8A4C !important; color: #fff !important; border-color: #1F8A4C !important; }
     .whatsapp-btn:hover, .aq-btn--success:hover { background: #24A05A !important; }
     /* مودال الإشعارات والمقارنة والوحدات المشابهة: صفوف على سطح أوضح */
     .notif-item, .su-item, .similar-item, .compare-table th, .compare-table td { border-color: rgba(255,255,255,0.10) !important; }
     .compare-table th { background: rgba(255,255,255,0.06) !important; color: #fff !important; }
-    .notif-item.is-unread { background: rgba(242,169,59,0.08) !important; }
+    .notif-item.is-unread { background: rgba(var(--aq-rgb-accent),0.08) !important; }
     /* التوست */
-    .toast { background: #1F1F23; border: 1px solid rgba(255,255,255,0.16); }
+    .toast { background: var(--aq-lit-surface-1); border: 1px solid rgba(255,255,255,0.16); }
 
     /* ---- كارت الاستكشاف (طلب المالك): السعر قبل الخصم بلا خط شطب ---- */
     body.aq-search-ui .unit-card .old-price, .unit-price-box .old-price { text-decoration: none !important; }
@@ -4697,7 +4701,7 @@
     @media (max-width: 640px) { body.aq-search-ui .unit-card-footer { flex-direction: row; flex-wrap: wrap; } }
 
     /* ---- كارت الاستكشاف (طلب المالك): السعر بعد الخصم هو "بطل" الكارت — أكبر وأثقل مع توهّج عنبري خفيف ---- */
-    body.aq-search-ui .unit-card .final-price { font-size: 26px !important; font-weight: 900 !important; letter-spacing: -0.01em; line-height: 1.1 !important; color: var(--aq-color-accent) !important; text-shadow: 0 0 22px rgba(242,169,59,0.28); }
+    body.aq-search-ui .unit-card .final-price { font-size: 26px !important; font-weight: 900 !important; letter-spacing: -0.01em; line-height: 1.1 !important; color: var(--aq-color-accent) !important; text-shadow: 0 0 22px rgba(var(--aq-rgb-accent),0.28); }
     body.aq-search-ui .unit-card .final-price .cur { font-size: 12px !important; font-weight: 700 !important; color: rgba(246,245,242,0.7) !important; text-shadow: none; }
     body.aq-search-ui .unit-card .per-meter { font-size: 11px !important; opacity: 0.85; }
     body.aq-search-ui .unit-card .unit-price-box { padding-top: 2px; }
@@ -4711,7 +4715,7 @@
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
     }
     body.aq-search-ui .unit-card:hover { box-shadow: 8px 14px 34px rgba(255,255,255,0.07), 0 22px 50px rgba(0,0,0,0.6); }
-    body.aq-search-ui .unit-card:hover::before { background: linear-gradient(225deg, rgba(242,169,59,0.75) 0%, rgba(242,169,59,0.25) 40%, rgba(255,255,255,0.06) 75%, rgba(255,255,255,0.12) 100%); }
+    body.aq-search-ui .unit-card:hover::before { background: linear-gradient(225deg, rgba(var(--aq-rgb-accent),0.75) 0%, rgba(var(--aq-rgb-accent),0.25) 40%, rgba(255,255,255,0.06) 75%, rgba(255,255,255,0.12) 100%); }
 
     /* ---- صندوق البحث (استكشف + الرئيسية): نفس حافة الضوء المتدرّجة والتوهّج الأبيض الخفيف ---- */
     body.app-view-explore .aq-console, body.app-view-search .aq-console { position: relative; border-color: rgba(255,255,255,0.10) !important; box-shadow: 6px 10px 28px rgba(255,255,255,0.045), 0 14px 34px rgba(0,0,0,0.55) !important; }
@@ -4730,7 +4734,7 @@
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
     }
     body.app-view-search .aq-dev-tile:hover { box-shadow: 8px 14px 34px rgba(255,255,255,0.08), 0 22px 50px rgba(0,0,0,0.6) !important; }
-    body.app-view-search .aq-dev-tile:hover::before { background: linear-gradient(225deg, rgba(242,169,59,0.75) 0%, rgba(242,169,59,0.25) 40%, rgba(255,255,255,0.06) 75%, rgba(255,255,255,0.12) 100%); }
+    body.app-view-search .aq-dev-tile:hover::before { background: linear-gradient(225deg, rgba(var(--aq-rgb-accent),0.75) 0%, rgba(var(--aq-rgb-accent),0.25) 40%, rgba(255,255,255,0.06) 75%, rgba(255,255,255,0.12) 100%); }
     /* ---- تعميم حافة الضوء + التوهّج الأبيض الخفيف على كل مستطيلات الموقع (طلب المالك) ---- */
     /* المجموعة أ: اللوحات والكروت غير القابلة للتمرير → نفس وصفة كارت الوحدة بالضبط */
     .aq-admin-card, .aq-card, .aq-kpi, .aq-dev-card, .dash-live-card, .prof-account,
@@ -4755,7 +4759,7 @@
     }
     @media (hover: hover) {
       .aq-dev-card:hover::before, .aq-card:hover::before, .aq-kpi:hover::before, .um-card:hover::before, .ps-card:hover::before {
-        background: linear-gradient(225deg, rgba(242,169,59,0.75) 0%, rgba(242,169,59,0.25) 40%, rgba(255,255,255,0.06) 75%, rgba(255,255,255,0.12) 100%);
+        background: linear-gradient(225deg, rgba(var(--aq-rgb-accent),0.75) 0%, rgba(var(--aq-rgb-accent),0.25) 40%, rgba(255,255,255,0.06) 75%, rgba(255,255,255,0.12) 100%);
       }
     }
     /* ---- تنظيف بقايا الثيم السابق (أخضر/كحلي/ذهبي فاتح) بعد مراجعة كل الصفحات والنوافذ ---- */
@@ -4764,12 +4768,12 @@
       /* كان أزرق فاتح — يظهر كخلفية احتياطية وفي الرسوم */
     }
     /* خلفية الهيرو الاحتياطية + الأغلفة الفارغة خارج شاشة البحث */
-    .aq-hero-media { background: #17171A; }
-    .unit-cover, .unit-cover-empty { background: linear-gradient(135deg, #1F1F23, #26262B) !important; color: var(--aq-color-text-muted) !important; }
-    .unit-cover img { background: #1F1F23; }
+    .aq-hero-media { background: var(--aq-lit-deep); }
+    .unit-cover, .unit-cover-empty { background: linear-gradient(135deg, var(--aq-lit-surface-1), var(--aq-lit-surface-3)) !important; color: var(--aq-color-text-muted) !important; }
+    .unit-cover img { background: var(--aq-lit-surface-1); }
     /* عدّاد الصور فوق الصورة: كان كحلي/أخضر قديم */
     .unit-cover .img-count-badge, .ud-media .img-count-badge {
-      background: rgba(13,13,15,0.72) !important; color: #fff !important; border: 1px solid rgba(255,255,255,0.18) !important;
+      background: rgba(var(--aq-rgb-ink),0.72) !important; color: #fff !important; border: 1px solid rgba(255,255,255,0.18) !important;
     }
     /* شارة الخصم خارج شاشة البحث: كانت ذهبية فاتحة بنص أبيض (غير مقروءة) */
     .discount-tag { background: var(--aq-color-accent-soft) !important; color: var(--aq-color-accent-text) !important; border: 1px solid var(--aq-color-accent-line) !important; }
@@ -4783,16 +4787,16 @@
     }
     #quoteWhatsAppBtn:hover, #devProfileWhatsAppBtn:hover, #similarUnitsContent button[onclick^="shareOnWhatsApp"]:hover { background: #24A05A !important; }
     /* أزرار كانت بخلفية "navy" (صارت بيضاء) ونص أبيض = غير مرئية */
-    #shareImagesConfirmBtn, #editDifferentUnitBtn { background: var(--aq-color-accent) !important; color: #1A1200 !important; }
-    #editSameUnitBtn, #editSameTermsBtn { background: #1F1F23 !important; color: var(--aq-color-text) !important; border: 1px solid rgba(255,255,255,0.18) !important; }
+    #shareImagesConfirmBtn, #editDifferentUnitBtn { background: var(--aq-color-accent) !important; color: var(--aq-lit-on-accent) !important; }
+    #editSameUnitBtn, #editSameTermsBtn { background: var(--aq-lit-surface-1) !important; color: var(--aq-color-text) !important; border: 1px solid rgba(255,255,255,0.18) !important; }
     /* ملف المطوّر (النافذة فقط — ملف الـ PDF يظل أبيض كما هو): اللوحة العلوية كانت بيضاء */
     #devProfileContent div[style*="background:var(--aq-color-primary)"] {
-      background: #1F1F23 !important; border-color: var(--aq-color-accent-line) !important;
+      background: var(--aq-lit-surface-1) !important; border-color: var(--aq-color-accent-line) !important;
     }
     #devProfileContent div[style*="background:var(--aq-color-primary)"] > div { color: var(--aq-color-text) !important; }
-    #devProfileContent button[style*="background:var(--aq-color-primary)"] { background: var(--aq-color-primary) !important; color: #111111 !important; }
+    #devProfileContent button[style*="background:var(--aq-color-primary)"] { background: var(--aq-color-primary) !important; color: var(--aq-lit-on-primary) !important; }
     #devProfileContent [style*="color:var(--aq-color-primary-soft)"] { color: var(--aq-color-text-muted) !important; }
-    #devProfileContent [style*="background:var(--navy)"] { background: var(--aq-color-accent) !important; color: #1A1200 !important; }
+    #devProfileContent [style*="background:var(--navy)"] { background: var(--aq-color-accent) !important; color: var(--aq-lit-on-accent) !important; }
     /* زر حذف الصورة الملصوقة: نص أبيض فوق أحمر فاتح */
     #unitAddAiPastedImageRemove, #editModal #unitAddAiPastedImageRemove { color: #2A0B08 !important; }
     /* بطاقات المطوّرين في الرئيسية: لون نص موروث أسود */
@@ -4897,7 +4901,7 @@
     #dashPanel-users .um-card .um-status { flex: 0 0 auto; }
     /* المالك: حدّ عنبري خفيف يفرّقه بلا ضجيج */
     #dashPanel-users .um-card.is-owner { border-color: var(--aq-color-accent-line) !important; }
-    #dashPanel-users .um-card.is-owner::before { background: linear-gradient(225deg, rgba(242,169,59,0.55) 0%, rgba(242,169,59,0.18) 40%, rgba(255,255,255,0.05) 75%, rgba(255,255,255,0.10) 100%); }
+    #dashPanel-users .um-card.is-owner::before { background: linear-gradient(225deg, rgba(var(--aq-rgb-accent),0.55) 0%, rgba(var(--aq-rgb-accent),0.18) 40%, rgba(255,255,255,0.05) 75%, rgba(255,255,255,0.10) 100%); }
     @media (hover: hover) { #dashPanel-users .um-card:hover { transform: translateY(-2px); } }
     #dashPanel-users .um-card { transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease; }
     /* ---- معاينة صورة المستخدم الجديد بعد القصّ (قبل الحفظ) ---- */
@@ -4911,7 +4915,7 @@
     }
     .um-photo-preview button {
       position: absolute; inset-inline-end: -6px; inset-block-start: -6px; width: 20px; height: 20px; padding: 0;
-      border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); background: #1F1F23; color: var(--aq-color-text);
+      border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); background: var(--aq-lit-surface-1); color: var(--aq-color-text);
       font-size: 13px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
     .um-photo-preview button:hover { background: var(--aq-color-danger-bg); border-color: var(--aq-color-danger-border); color: var(--aq-color-danger); }
@@ -4928,14 +4932,14 @@
     .ud-notes li::before { background: var(--aq-color-accent) !important; }
     /* الحروف داخل صورة المستخدم كانت بلون داكن فوق دائرة داكنة */
     .um-avatar { color: var(--aq-color-text) !important; }
-    #dashPanel-users .um-card .um-avatar, #umUserBody .um-avatar { background: rgba(242,169,59,0.14) !important; color: var(--aq-color-accent) !important; border: 1px solid var(--aq-color-accent-line) !important; }
+    #dashPanel-users .um-card .um-avatar, #umUserBody .um-avatar { background: rgba(var(--aq-rgb-accent),0.14) !important; color: var(--aq-color-accent) !important; border: 1px solid var(--aq-color-accent-line) !important; }
     /* مقبض شريط التكبير في محرّر القصّ */
     .pc-zoom-slider::-webkit-slider-thumb { background: var(--aq-color-accent) !important; border-color: rgba(255,255,255,0.65) !important; }
     .pc-zoom-slider::-moz-range-thumb { background: var(--aq-color-accent) !important; border-color: rgba(255,255,255,0.65) !important; }
     /* قراءة أوضح: عناوين الحقول الصغيرة داخل الكارت كانت 10px */
     .ud-tile-label, .ud-price-label { font-size: 11px !important; letter-spacing: 0.2px; }
     /* ---- شريط المقارنة: الزر كان أبيض بنص أبيض، والاختيار مكنش باين على الكارت ---- */
-    #compareGoBtn { background: var(--aq-color-accent) !important; color: #1A1200 !important; font-weight: 800; border: 0; }
+    #compareGoBtn { background: var(--aq-color-accent) !important; color: var(--aq-lit-on-accent) !important; font-weight: 800; border: 0; }
     #compareGoBtn:hover:not(:disabled) { background: var(--aq-color-accent-hover) !important; }
     #compareGoBtn:disabled { background: rgba(255,255,255,0.10) !important; color: var(--aq-color-text-muted) !important; }
     .compare-bar .clear-link, #compareClearBtn { color: var(--aq-color-text-muted) !important; }
@@ -4946,10 +4950,10 @@
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A1200' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") !important; background-size: 12px 12px; background-position: center; background-repeat: no-repeat;
     }
     body.aq-search-ui .compare-checkbox:has(input:checked) {
-      background: rgba(242,169,59,0.22) !important; border-color: var(--aq-color-accent) !important;
+      background: rgba(var(--aq-rgb-accent),0.22) !important; border-color: var(--aq-color-accent) !important;
     }
     body.aq-search-ui .unit-card:has(.compare-checkbox input:checked)::before {
-      background: linear-gradient(225deg, rgba(242,169,59,0.85) 0%, rgba(242,169,59,0.35) 40%, rgba(255,255,255,0.08) 75%, rgba(255,255,255,0.12) 100%);
+      background: linear-gradient(225deg, rgba(var(--aq-rgb-accent),0.85) 0%, rgba(var(--aq-rgb-accent),0.35) 40%, rgba(255,255,255,0.08) 75%, rgba(255,255,255,0.12) 100%);
     }
     /* الموبايل: شريط المقارنة كان مختفي بالكامل تحت شريط التنقّل السفلي العائم → مرفوع فوقه كبطاقة عائمة */
     @media (max-width: 1024px) {
@@ -4957,7 +4961,7 @@
         bottom: calc(10px + var(--aq-bottomnav-h, 72px) + 10px);
         inset-inline: 10px; left: auto; right: auto; width: auto;
         border: 1px solid var(--aq-color-border-strong); border-radius: 18px; padding: 10px 14px;
-        background: rgba(23,23,26,0.96); box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+        background: rgba(var(--aq-rgb-deep),0.96); box-shadow: 0 16px 40px rgba(0,0,0,0.6);
         flex-wrap: nowrap; gap: 10px; justify-content: space-between;
       }
       .compare-bar > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -4991,8 +4995,8 @@
     /* F-5: لون حلقة التركيز الموحّد = العنبري (كان التوكن لسه أبيض) */
     /* F-1: العنصر النشط في شريط التنقّل السفلي — نص/أيقونة داكنة فوق العنبري (كان أبيض على عنبري = تباين 2.0) */
     @media (max-width: 1024px) {
-      .aq-header #appNav .app-nav-btn.is-active { color: #1A1200 !important; }
-      .aq-header #appNav .app-nav-btn.is-active svg { color: #1A1200 !important; }
+      .aq-header #appNav .app-nav-btn.is-active { color: var(--aq-lit-on-accent) !important; }
+      .aq-header #appNav .app-nav-btn.is-active svg { color: var(--aq-lit-on-accent) !important; }
     }
     /* F-2: زر التأكيد الخطر — نص داكن فوق الأحمر الفاتح (كان أبيض = تباين 2.01) */
     #aqConfirmOk.is-danger, .aq-btn--form-primary.is-danger, button.is-danger.aq-btn--form-primary { color: #2A0B08 !important; font-weight: 800; }
@@ -5094,9 +5098,9 @@
        (ب) البطاقة كانت بنفس لون صندوق الفلاتر بالضبط ⇒ المنتج والأداة في مرتبة واحدة.
            ترتفع البطاقة وحدها ويبقى صندوق الفلاتر كما هو (تابع لا منافس). */
     body.app-view-explore #mainContainer,
-    body.app-view-dashboard #mainContainer { background: #131317; }
-    body.aq-search-ui .unit-card { background: #202026 !important; }
-    body.aq-search-ui .unit-media { background: #2A2A31 !important; }
+    body.app-view-dashboard #mainContainer { background: var(--aq-lit-dash-bg); }
+    body.aq-search-ui .unit-card { background: var(--aq-lit-card) !important; }
+    body.aq-search-ui .unit-media { background: var(--aq-lit-card-media) !important; }
 
     /* ===== منهجية متوسطات الأسعار المعتمدة (2026-11-16): تنبيه العيّنة، عدد المستبعدين، شجرة مدينة ← منطقة ← نوع، قائمة المستبعدين (للمالك) ===== */
     .aq-avg-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: var(--aq-fs-caption); color: var(--aq-color-text-muted); }
@@ -8394,7 +8398,62 @@
   })();
   window.AqarDataService = AqarDataService; // للتشخيص/الاختبار — لا يحمل أي حالة أو صلاحية
 
+  /* ==================================================================================================
+   * الثيمات — تفضيل لكل حساب (REPORTS/THEME_SYSTEM_RELEASE_REPORT.md)
+   *  - Dark Premium = الافتراضي (مفيش data-theme). Deep Teal = html[data-theme="deep-teal"] (التوكنز في aqar-tokens.css).
+   *  - المصدر الرسمي: حساب المستخدم على السيرفر — بيرجع في verifyUserAccess / validateSession (حقل theme)،
+   *    والحفظ بـ setMyTheme(theme, auth) لحساب الجلسة نفسها بس. localStorage (aqTheme) = نسخة على الجهاز لمنع الوميض.
+   *  - التبديل فوري من غير reload: بيبعت حدث aq:themechange (الرسوم البيانية بتعيد رسم نفسها بالألوان الجديدة).
+   * ================================================================================================== */
+  var AQ_THEMES_ = {
+    'dark-premium': { label: 'Dark Premium', meta: '#0A0A0C', swatch: ['#0A0A0C', '#17171C', '#F2A93B'] },
+    'deep-teal':    { label: 'Deep Teal',    meta: '#061A22', swatch: ['#061A22', '#0B2630', '#2DE2DC'] }
+  };
+  function aqThemeNorm_(t) { return Object.prototype.hasOwnProperty.call(AQ_THEMES_, t) ? t : 'dark-premium'; }
+  function aqThemeCurrent_() { return document.documentElement.getAttribute('data-theme') === 'deep-teal' ? 'deep-teal' : 'dark-premium'; }
+  function aqThemeSyncControls_() {
+    var cur = aqThemeCurrent_();
+    document.querySelectorAll('[data-theme-choice]').forEach(function (b) {
+      var on = b.getAttribute('data-theme-choice') === cur;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('is-active', on);
+    });
+  }
+  function aqThemeApply_(t) {
+    t = aqThemeNorm_(t);
+    var changed = t !== aqThemeCurrent_();
+    if (t === 'deep-teal') document.documentElement.setAttribute('data-theme', t);
+    else document.documentElement.removeAttribute('data-theme');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && meta.getAttribute('content') !== AQ_THEMES_[t].meta) meta.setAttribute('content', AQ_THEMES_[t].meta);
+    try { if (t === 'dark-premium') localStorage.removeItem('aqTheme'); else localStorage.setItem('aqTheme', t); } catch (e) {}
+    if (changed) { try { window.dispatchEvent(new CustomEvent('aq:themechange', { detail: { theme: t } })); } catch (e) {} }
+    aqThemeSyncControls_();
+    return t;
+  }
+  /** اختيار المستخدم من «الملف الشخصي»: يتطبّق فورًا، ويتحفظ في حسابه. لو الحفظ فشل ⇒ يرجع للثيم اللي قبله + رسالة. */
+  function aqThemeSave_(t, msgEl) {
+    t = aqThemeNorm_(t);
+    var prev = aqThemeCurrent_();
+    if (t === prev) return;
+    aqThemeApply_(t);
+    var say = function (txt, cls) { if (msgEl) { msgEl.textContent = txt; msgEl.className = 'dash-prof-msg' + (cls ? ' ' + cls : ''); } };
+    say('جارٍ الحفظ…');
+    var fail = function (m) { aqThemeApply_(prev); say(m || 'تعذّر حفظ اختيار المظهر — جرّب تاني', 'err'); };
+    try {
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (res && res.success) { if (window.__currentUser) window.__currentUser.theme = aqThemeNorm_(res.theme); say('اتحفظ في حسابك ✓', 'ok'); }
+          else fail(res && res.message);
+        })
+        .withFailureHandler(function () { fail(); })
+        .setMyTheme(t, getAuthCreds());
+    } catch (e) { fail(); }
+  }
+
   function setCurrentUserFromLogin(res, fallbackEmail) {
+    // الثيمات: ثيم الحساب من السيرفر (لو الرد فيه الحقل) — بيتطبّق قبل بناء الواجهة
+    if (res && typeof res.theme === 'string') { try { aqThemeApply_(res.theme); } catch (e) {} }
     window.__currentUser = {
       email: (res && res.email) || fallbackEmail || '',
       name: (res && res.name) || '',
@@ -8405,6 +8464,7 @@
       // (كانوا بيتهملوا) عشان قسم "الملف الشخصي" في لوحة التحكم — عرض فقط، مافيش نداء جديد.
       phone: (res && res.phone) ? String(res.phone) : '',
       photo: (res && res.photo) ? String(res.photo) : '',
+      theme: aqThemeCurrent_(),
       status: 'نشط' // الدخول نجح ⇒ الحساب نشط (السيرفر بيرفض غير النشط)
     };
     applyRoleUiVisibility();
@@ -13057,6 +13117,8 @@
       localStorage.removeItem('loginPassword'); // بقايا النسخ القديمة — تنظيف دائم
       localStorage.removeItem('adminPin');
     } catch (e) {}
+    // الثيمات: الخروج بيرجّع الجهاز للافتراضي (Dark Premium) — اختيار الحساب محفوظ على السيرفر ويرجع مع الدخول التالي
+    try { aqThemeApply_('dark-premium'); } catch (e) {}
     // علامة "خروج متعمَّد" (لهذا التبويب): تمنع أي سباق مع دخول تلقائي قيد التنفيذ،
     // وتُقرأ في إقلاع الصفحة قبل أي محاولة استعادة جلسة.
     try {
@@ -16018,10 +16080,28 @@
           '<div class="dash-field-row"><span class="k">الصلاحية</span><span class="v">' + dashProfileEsc(roleAr + (p.role ? ' — ' + p.role : '')) + '</span></div>' +
           '<div class="dash-field-row"><span class="k">حالة الحساب</span><span class="v">' + dashProfileEsc(status) + '</span></div>' +
           (p.lastLogin ? '<div class="dash-field-row"><span class="k">آخر دخول</span><span class="v">' + dashProfileEsc(dashProfileFmtDate(p.lastLogin)) + '</span></div>' : '') +
+        '</section>' +
+        // الثيمات: اختيار مظهر الموقع — لكل حساب لوحده (بيتحفظ في الحساب ويظهر على أي جهاز)
+        '<section class="aq-admin-card prof-appearance" aria-labelledby="dashProfThemeTitle">' +
+          '<div class="aq-admin-card-head"><div><h3 class="aq-admin-card-title" id="dashProfThemeTitle">المظهر</h3>' +
+          '<p class="aq-admin-card-sub">اختيارك بيتحفظ في حسابك ويظهر لك على أي جهاز تدخل منه — من غير ما يأثر على باقي الموظفين.</p></div></div>' +
+          '<div class="aq-theme-choices" role="group" aria-label="مظهر الموقع" style="display:flex;flex-wrap:wrap;gap:8px;">' +
+            Object.keys(AQ_THEMES_).map(function (id) {
+              var t = AQ_THEMES_[id];
+              var sw = '<span aria-hidden="true" style="display:inline-flex;border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,0.25);margin-inline-end:6px;">' +
+                t.swatch.map(function (c) { return '<span style="width:9px;height:16px;background:' + c + ';"></span>'; }).join('') + '</span>';
+              return '<button type="button" class="aq-chip" data-theme-choice="' + id + '" aria-pressed="false">' + sw + dashProfileEsc(t.label) + '</button>';
+            }).join('') +
+          '</div>' +
+          '<span class="dash-prof-msg" id="dashThemeMsg" aria-live="polite"></span>' +
         '</section>';
 
       var editBtn = document.getElementById('dashProfEditBtn');
       if (editBtn) editBtn.addEventListener('click', function () { dashProfileOpenEdit_(editBtn); });
+      host.querySelectorAll('[data-theme-choice]').forEach(function (b) {
+        b.addEventListener('click', function () { aqThemeSave_(b.getAttribute('data-theme-choice'), document.getElementById('dashThemeMsg')); });
+      });
+      aqThemeSyncControls_();
       dashProfileWire();
     }
 
@@ -16652,7 +16732,13 @@
       }).withFailureHandler(apiFailure_('تعذّر تحميل تاريخ أسعار المشروع')).getPriceHistoryForProject(currentPin, project);
     });
 
+    /* الثيمات: رسم «تاريخ سعر المتر» المفتوح بيتلوّن من جديد فورًا لما الثيم يتغيّر (نفس النقاط، من غير نداء API). */
+    var lastPriceHistoryPoints_ = null;
+    window.addEventListener('aq:themechange', function () {
+      try { if (priceHistoryChart && lastPriceHistoryPoints_) renderPriceHistoryChart(lastPriceHistoryPoints_); } catch (e) {}
+    });
     function renderPriceHistoryChart(points) {
+      lastPriceHistoryPoints_ = points;
       const content = document.getElementById('priceHistoryContent');
       if (!points || points.length === 0) {
         content.innerHTML = '<div class="empty-note">مفيش سجل تغيرات أسعار للمشروع ده لسه</div>';
@@ -16680,6 +16766,10 @@
       if (priceHistoryChart) priceHistoryChart.destroy();
       priceHistoryChart = null;
       if (!window.Chart) { window.aqWhenChart_(function () { renderPriceHistoryChart(points); }); return; }   // جاهزية Chart.js (2026-11-17)
+      // معاينة الثيمات: لون الخط من توكن التمييز (Dark Premium = نفس #F2A93B / 242,169,59 بالظبط)
+      var _phCs = getComputedStyle(document.documentElement);
+      var _phAccent = _phCs.getPropertyValue('--aq-color-accent').trim() || '#F2A93B';
+      var _phRgb = _phCs.getPropertyValue('--aq-rgb-accent').trim() || '242,169,59';
       priceHistoryChart = new Chart(ctx, {
         type: 'line',
         data: {
@@ -16687,12 +16777,12 @@
           datasets: [{
             label: 'سعر المتر (جنيه)',
             data: points.map(p => p.newPricePerMeter),
-            borderColor: '#F2A93B',
-            backgroundColor: 'rgba(242,169,59,0.14)',
+            borderColor: _phAccent,
+            backgroundColor: 'rgba(' + _phRgb + ',0.14)',
             borderWidth: 2.5,
             tension: 0.25,
             fill: true,
-            pointBackgroundColor: '#F2A93B',
+            pointBackgroundColor: _phAccent,
             pointRadius: 4
           }]
         },
@@ -16836,7 +16926,17 @@
       return chart;
     }
 
+    /* الثيمات: آخر بيانات اترسمت، عشان الرسوم تتلوّن من جديد فورًا لما المستخدم يغيّر الثيم (من غير reload ولا نداء API). */
+    var lastCategoryDonutData_ = null, lastStatusDonutArgs_ = null;
+    window.addEventListener('aq:themechange', function () {
+      CATEGORY_PALETTE = [aqTokenColor_('--aq-color-accent', '#F2A93B'), aqTokenColor_('--aq-color-secondary', '#B8D898'), aqTokenColor_('--aq-color-info', '#8FB8E8'), aqTokenColor_('--aq-color-warning', '#F5C965'), aqTokenColor_('--aq-color-danger', '#F5A19A'), aqTokenColor_('--aq-color-text-muted', '#A8A8AE')];
+      STATUS_COLORS = { 'متاح': aqTokenColor_('--aq-color-success', '#1E6E45'), 'محجوز': aqTokenColor_('--aq-color-warning', '#8A6412'), 'مباع': aqTokenColor_('--aq-color-danger', '#B0271F') };
+      try { if (categoryChart && lastCategoryDonutData_) renderCategoryDonut_(lastCategoryDonutData_); } catch (e) {}
+      try { if (statusChart && lastStatusDonutArgs_) renderStatusDonut_(lastStatusDonutArgs_[0], lastStatusDonutArgs_[1]); } catch (e) {}
+    });
+
     function renderCategoryDonut_(byCategory) {
+      lastCategoryDonutData_ = byCategory;
       var labels = Object.keys(byCategory || {});
       var values = labels.map(function (l) { return byCategory[l]; });
       categoryChart = renderDonut_('categoryDonutCanvas', 'categoryLegend', labels, values, CATEGORY_PALETTE, categoryChart, function (label) {
@@ -16845,6 +16945,7 @@
     }
 
     function renderStatusDonut_(byStatus, archivedCount) {
+      lastStatusDonutArgs_ = [byStatus, archivedCount];
       var order = ['متاح', 'محجوز', 'مباع'];
       var labels = order.filter(function (k) { return (byStatus || {})[k] > 0; });
       var values = labels.map(function (l) { return byStatus[l]; });
