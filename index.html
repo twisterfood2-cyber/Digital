@@ -8195,6 +8195,14 @@
       return isNaN(n) ? 0 : n;
     };
 
+    // سعر الترتيب (قرار المالك 2026-12-15): السعر الأصلي بعد الخصم العادي فقط = "Price After Discount" المخزّن،
+    // وخصم الكاش مستبعد تمامًا. قيمة غير صالحة/صفر/أكبر من الأصلي → السعر الأصلي. نسخة حرفية من sortPrice في السيرفر.
+    const sortPrice = (u) => {
+      const price = num(u['Price']);
+      const after = num(u['Price After Discount']);
+      return after > 0 && (price <= 0 || after <= price) ? after : price;
+    };
+
     function filterByPPMYears(list) {
       const yearsInput = document.getElementById('f_ppmYears');
       const yearsValue = yearsInput ? yearsInput.value.trim() : '';
@@ -8203,8 +8211,8 @@
     }
 
     switch (sortBy) {
-      case 'price_asc': arr.sort((a, b) => num(a['Price']) - num(b['Price'])); break;
-      case 'price_desc': arr.sort((a, b) => num(b['Price']) - num(a['Price'])); break;
+      case 'price_asc': arr.sort((a, b) => sortPrice(a) - sortPrice(b)); break;
+      case 'price_desc': arr.sort((a, b) => sortPrice(b) - sortPrice(a)); break;
       case 'area_asc': arr.sort((a, b) => num(a['Unit Area (sqm)']) - num(b['Unit Area (sqm)'])); break;
       case 'area_desc': arr.sort((a, b) => num(b['Unit Area (sqm)']) - num(a['Unit Area (sqm)'])); break;
       case 'pricePerMeter_asc':
